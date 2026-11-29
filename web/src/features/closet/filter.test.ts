@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultFilters, filterItems } from './filter'
+import { defaultFilters, filterItems, filtersFromParams, filtersToParams } from './filter'
 
 const item = (over: Record<string, unknown>) => ({
   category: 'top', colors: ['navy'], seasons: ['fall'], status: 'available', name: 'Navy crewneck',
@@ -30,5 +30,21 @@ describe('filterItems', () => {
     expect(names({ search: 'DENIM black' })).toEqual(['Black jeans'])
     expect(names({ search: 'light blue', status: 'all' })).toEqual(['Old tee'])
     expect(names({ search: 'merino jeans' })).toEqual([])
+  })
+})
+
+describe('filters in the URL', () => {
+  it('round-trips non-default filters', () => {
+    const f = { category: 'outer', color: 'olive', season: 'fall', status: 'all', search: 'rain shell' } as const
+    const params = filtersToParams(f)
+    expect(params.toString()).toBe('category=outer&color=olive&season=fall&status=all&q=rain+shell')
+    expect(filtersFromParams(params)).toEqual(f)
+  })
+  it('defaults give an empty query string', () => {
+    expect(filtersToParams(defaultFilters).toString()).toBe('')
+    expect(filtersFromParams(new URLSearchParams())).toEqual(defaultFilters)
+  })
+  it('ignores unknown values from a hand-edited URL', () => {
+    expect(filtersFromParams(new URLSearchParams('category=hats&color=chartreuse&status=lost'))).toEqual(defaultFilters)
   })
 })

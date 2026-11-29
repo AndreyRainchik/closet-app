@@ -1,5 +1,6 @@
 import type { Item, ItemStatus } from '../../lib/supabase'
-import type { Category, Color, Season } from '../../lib/vocab'
+import { CATEGORIES, COLORS, SEASONS, type Category, type Color, type Season } from '../../lib/vocab'
+import { ITEM_STATUSES } from './itemSchema'
 
 export type ClosetFilters = {
   category: Category | null
@@ -37,4 +38,34 @@ export function matchesFilters(item: Filterable, f: ClosetFilters): boolean {
 
 export function filterItems<T extends Filterable>(items: T[], f: ClosetFilters): T[] {
   return items.filter((i) => matchesFilters(i, f))
+}
+
+// ---------------------------------------------------------------------------
+// Filters live in the URL (/closet?category=top&color=navy) so Back restores them.
+// ---------------------------------------------------------------------------
+
+const oneOf = <T extends string>(list: readonly T[], v: string | null): T | null =>
+  v !== null && (list as readonly string[]).includes(v) ? (v as T) : null
+
+/** Read filters from the query string; unknown values fall back to defaults. */
+export function filtersFromParams(p: URLSearchParams): ClosetFilters {
+  const status = p.get('status')
+  return {
+    category: oneOf(CATEGORIES, p.get('category')),
+    color: oneOf(COLORS, p.get('color')),
+    season: oneOf(SEASONS, p.get('season')),
+    status: status === 'all' ? 'all' : (oneOf(ITEM_STATUSES, status) ?? 'active'),
+    search: p.get('q') ?? '',
+  }
+}
+
+/** Only non-default filters, so a plain /closet stays clean. */
+export function filtersToParams(f: ClosetFilters): URLSearchParams {
+  const p = new URLSearchParams()
+  if (f.category) p.set('category', f.category)
+  if (f.color) p.set('color', f.color)
+  if (f.season) p.set('season', f.season)
+  if (f.status !== 'active') p.set('status', f.status)
+  if (f.search) p.set('q', f.search)
+  return p
 }

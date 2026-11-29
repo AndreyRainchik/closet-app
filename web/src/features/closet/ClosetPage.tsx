@@ -1,18 +1,22 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { ItemImage } from '../../components/ItemImage'
 import { ButtonLink, Chip, Empty, ErrorText, inputClass, Swatch } from '../../components/ui'
 import { useItemImages } from '../../lib/photos'
 import { CATEGORIES, CATEGORY_LABELS, COLOR_HEX, COLORS, label, SEASONS } from '../../lib/vocab'
 import { useDrafts, useItems } from './api'
-import { type ClosetFilters, defaultFilters, filterItems } from './filter'
+import { type ClosetFilters, defaultFilters, filterItems, filtersFromParams, filtersToParams } from './filter'
 import { ITEM_STATUSES } from './itemSchema'
 
 export function ClosetPage() {
   const items = useItems()
   const drafts = useDrafts()
-  const [filters, setFilters] = useState<ClosetFilters>(defaultFilters)
-  const set = <K extends keyof ClosetFilters>(k: K, v: ClosetFilters[K]) => setFilters((f) => ({ ...f, [k]: v }))
+  // Filters live in the URL so Back from an item restores them. replace: filter changes
+  // (including each keystroke in search) don't pile up history entries.
+  const [params, setParams] = useSearchParams()
+  const filters = useMemo(() => filtersFromParams(params), [params])
+  const setFilters = (f: ClosetFilters) => setParams(filtersToParams(f), { replace: true })
+  const set = <K extends keyof ClosetFilters>(k: K, v: ClosetFilters[K]) => setFilters({ ...filters, [k]: v })
 
   const all = useMemo(() => items.data ?? [], [items.data])
   const shown = useMemo(() => filterItems(all, filters), [all, filters])
