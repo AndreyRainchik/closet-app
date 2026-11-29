@@ -1,0 +1,176 @@
+# AI Closet App
+
+Personal AI closet / stylist PWA, modeled on Acloset (https://www.acloset.app). Single user (maybe two). Not a commercial product: no billing, no app-store listing, no scale work.
+
+Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
+
+## Goals
+
+- Every item I own is in the app with accurate tags.
+- Each morning I get a weather-aware outfit from my own clothes that I'd actually wear.
+- A trip of any length produces a day-by-day outfit plan and packing checklist from my own clothes.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React + Vite + TypeScript, `vite-plugin-pwa` (manifest, icons, service worker) |
+| UI | Tailwind + a headless component library, mobile-first |
+| Backend | Supabase: Postgres, auth (email magic link), storage, edge functions, `pg_cron` |
+| AI | Hosted vision + LLM API behind **one provider adapter** (Claude / OpenAI / Gemini / Grok). Cheap tier for tagging, stronger tier for ranking and trip capsules. Provider chosen after a bake-off on 20–30 real items. |
+| Background removal | `@imgly/background-removal`, runs in the browser (AGPL, fine for personal use). Hosted API only as fallback. |
+| Weather | Open-Meteo (free, no key, attribution required). Forecast up to 16 days; historical archive for trips further out. |
+| Push | Web Push with VAPID keys (iOS requires the PWA installed to the home screen) |
+| Hosting | Cloudflare Pages for the frontend; Supabase hosted free tier for the backend |
+
+**Explicitly out of scope:** calendar integration, home-screen widgets, virtual try-on, social features.
+
+## Architecture rules
+
+- **No API keys in the client.** All AI, weather and push calls go through Supabase edge functions.
+- Background removal happens on the device before upload; upload both original and cutout.
+- **Code applies hard rules, the LLM applies taste.** Filter by weather / availability / formality in code first, send the LLM a small candidate set as text, and have it return **item IDs only**. Always validate returned IDs (exist, belong to user, status = available) before saving or showing.
+- Every LLM call uses a strict JSON schema and logs tokens + raw response.
+- Every table has `user_id` with row-level security, even with one user.
+
+## Provider adapter
+
+One module (edge function shared code), e.g. `supabase/functions/_shared/ai/`:
+
+```ts
+interface AIProvider {
+  tagItem(image: Blob | URL): Promise<ItemTags>;            // vision, cheap tier
+  rankOutfits(input: RankInput): Promise<RankedOutfit[]>;    // text, strong tier
+  planTrip(input: TripInput): Promise<TripPlan>;             // text, strong tier
+}
+```
+
+Provider and model names come from env vars (`AI_PROVIDER`, `AI_MODEL_FAST`, `AI_MODEL_STRONG`). Validate every response with zod.
+
+## Data model
+
+| Table | Key fields |
+| --- | --- |
+| `items` | photo_url, cutout_url, category, subcategory, colors[], pattern, material, warmth (1–5), formality (1–5), seasons[], waterproof, status (`available` / `laundry` / `stored` / `retired`), brand, size, price, purchase_date, source_url, ai_raw jsonb |
+| `outfits` | name, source (`manual` / `daily` / `trip`), occasion, canvas_layout jsonb |
+| `outfit_items` | outfit_id, item_id, slot (`top` / `bottom` / `one_piece` / `outer` / `shoes` / `accessory`) |
+| `wear_log` | date, outfit_id (nullable), item_ids[], weather jsonb |
+| `daily_picks` | date, candidates jsonb, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason |
+| `trips` | destination, lat, lon, start_date, end_date, activities[], laundry_available, weather_summary jsonb |
+| `packing_items` | trip_id, item_id, packed, days_used int[] |
+| `profile` | home_lat, home_lon, units, warmth_offset (runs warm/cold), style_notes |
+
+Warmth, formality and status are required on every item; the stylist depends on them.
+
+## Pipelines
+
+### Item intake
+1. Camera or library (multi-select for batch add).
+2. Background removal on device → upload original + cutout.
+3. Edge function `tag-item` → `tagItem()` with JSON schema.
+4. Review card: user confirms/edits tags. Store corrections; reuse a few as examples in future tagging prompts.
+
+### Daily outfit pick (M2)
+1. `pg_cron` triggers edge function `daily-pick` each morning.
+2. Fetch Open-Meteo forecast for home location (high/low, apparent temp, precip probability, wind).
+3. Filter: status = available; warmth fits temp range + `warmth_offset`; waterproof outer/shoes if rain chance above threshold; not worn in last N days.
+4. Generate 20–40 valid combos (top + bottom or one_piece, + shoes, + outer when needed); score in code.
+5. `rankOutfits()` with top candidates as text + recent feedback → top 3 with one-line reasons, IDs only.
+6. Validate IDs → save to `daily_picks` → send Web Push (text only).
+7. Today screen: wore it / skip / swap a piece → `daily_picks.feedback` + `wear_log`.
+
+### Trip packing (M3)
+1. Form: destination (geocode), dates, activities, laundry yes/no.
+2. Weather: forecast if trip starts within 16 days, else same dates over previous years from the historical archive.
+3. Code computes outfit slots per day and temp range.
+4. `planTrip()` builds a mix-and-match capsule (fewest items covering every slot) → day-by-day outfits + packing list.
+5. Validate: every day covered, IDs real, rain layer if needed. Checklist UI; re-plan keeps already-packed items.
+
+## Milestones
+
+### M0 · Foundation  ← **start here**
+- [ ] Scaffold React + Vite + TypeScript + Tailwind + `vite-plugin-pwa` (manifest, icons, offline shell)
+- [ ] Supabase project: magic-link auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
+- [ ] Generated Supabase TypeScript types; typed client wrapper
+- [ ] Deploy frontend to Cloudflare Pages with HTTPS
+- **Gate:** installed on iPhone home screen, signs in, opens offline.
+
+### M1 · Closet MVP
+- [ ] Add-item flow: camera/library → background removal → upload
+- [ ] `tag-item` edge function + provider adapter + review card
+- [ ] Batch add with background tagging queue
+- [ ] Closet grid with filters (category, color, season, status) and search
+- [ ] Item detail: edit tags, set status
+- [ ] Manual outfit builder; wear log calendar view
+- **Gate:** whole closet entered, tags reviewed.
+
+### M2 · Daily outfit pick
+- [ ] Profile settings: home location, °F, warmth offset
+- [ ] Open-Meteo client
+- [ ] Candidate generator + scoring, with unit tests for weather rules
+- [ ] `rankOutfits()` + ID validation
+- [ ] `pg_cron` job + Web Push (VAPID, per-device subscriptions)
+- [ ] Today screen with feedback actions
+- **Gate:** two weeks of daily use; most picks worn as-is or with one swap.
+
+### M3 · Trip packing
+- [ ] Trip form + geocoding
+- [ ] Forecast vs historical weather
+- [ ] `planTrip()` + coverage validation
+- [ ] Day-by-day view + packing checklist + re-plan
+- **Gate:** used to pack a real trip.
+
+### M4 · Import by URL + stats
+- [ ] Import by URL: paste product link → edge function fetches page, reads JSON-LD / Open Graph (image, name, brand, price) → LLM extraction → review queue. Fallback: save image, add from photo.
+- [ ] Stats: cost per wear, most/least worn, never worn in 90 days
+- [ ] Weekly backup export (photos + JSON)
+
+## Repo layout (suggested)
+
+```
+/
+├── CLAUDE.md
+├── web/                      # Vite React PWA
+│   ├── src/
+│   │   ├── features/closet/  # items, intake, review card
+│   │   ├── features/outfits/
+│   │   ├── features/today/   # daily pick (M2)
+│   │   ├── features/trips/   # (M3)
+│   │   ├── lib/supabase.ts
+│   │   └── lib/bgremoval.ts
+│   └── vite.config.ts
+└── supabase/
+    ├── migrations/
+    └── functions/
+        ├── _shared/ai/       # provider adapter + schemas
+        ├── tag-item/
+        ├── daily-pick/
+        └── plan-trip/
+```
+
+## Conventions
+
+- TypeScript strict mode everywhere; zod for all external data (AI responses, Open-Meteo, URL imports).
+- Schema changes only via `supabase/migrations`; regenerate types after each.
+- Secrets only in Supabase function env / `.env.local` (gitignored). Never commit keys.
+- Small, focused commits; one milestone task per PR/branch where practical.
+- Unit-test the pure logic (filtering, scoring, trip slot math); don't mock-test UI.
+
+## Env vars
+
+```
+# web/.env.local
+VITE_SUPABASE_URL=
+VITE_SUPABASE_ANON_KEY=
+VITE_VAPID_PUBLIC_KEY=
+
+# supabase functions secrets
+AI_PROVIDER=
+AI_API_KEY=
+AI_MODEL_FAST=
+AI_MODEL_STRONG=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:
+```
+
