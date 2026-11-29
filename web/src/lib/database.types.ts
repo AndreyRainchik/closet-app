@@ -25,14 +25,14 @@ export type Database = {
                   ]
                 },"daily_picks": {
                   Row: {
-                    "candidates": NonNullable<Json>,"chosen_outfit_id": string | null,"created_at": string,"date": string,"feedback": Database["public"]['Enums']["pick_feedback"] | null,"id": string,"reason": string | null,"updated_at": string,"user_id": string
+                    "candidates": NonNullable<Json>,"chosen_index": number | null,"chosen_outfit_id": string | null,"created_at": string,"date": string,"feedback": Database["public"]['Enums']["pick_feedback"] | null,"id": string,"reason": string | null,"updated_at": string,"user_id": string,"weather": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "candidates"?: NonNullable<Json>,"chosen_outfit_id"?: string | null,"created_at"?: string,"date": string,"feedback"?: Database["public"]['Enums']["pick_feedback"] | null,"id"?: string,"reason"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "candidates"?: NonNullable<Json>,"chosen_index"?: number | null,"chosen_outfit_id"?: string | null,"created_at"?: string,"date": string,"feedback"?: Database["public"]['Enums']["pick_feedback"] | null,"id"?: string,"reason"?: string | null,"updated_at"?: string,"user_id"?: string,"weather"?: Json | null
                   }
                   Update: {
-                    "candidates"?: NonNullable<Json>,"chosen_outfit_id"?: string | null,"created_at"?: string,"date"?: string,"feedback"?: Database["public"]['Enums']["pick_feedback"] | null,"id"?: string,"reason"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "candidates"?: NonNullable<Json>,"chosen_index"?: number | null,"chosen_outfit_id"?: string | null,"created_at"?: string,"date"?: string,"feedback"?: Database["public"]['Enums']["pick_feedback"] | null,"id"?: string,"reason"?: string | null,"updated_at"?: string,"user_id"?: string,"weather"?: Json | null
                   }
                   Relationships: [
                     {
@@ -139,14 +139,28 @@ isOneToOne: false
                   ]
                 },"profile": {
                   Row: {
-                    "created_at": string,"home_lat": number | null,"home_lon": number | null,"style_notes": string | null,"units": Database["public"]['Enums']["units"],"updated_at": string,"user_id": string,"warmth_offset": number
+                    "auto_pick": boolean,"created_at": string,"daily_formality": number,"home_label": string | null,"home_lat": number | null,"home_lon": number | null,"notify": boolean,"pick_time": string,"style_notes": string | null,"timezone": string,"units": Database["public"]['Enums']["units"],"updated_at": string,"user_id": string,"warmth_offset": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"home_lat"?: number | null,"home_lon"?: number | null,"style_notes"?: string | null,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
+                    "auto_pick"?: boolean,"created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
                   }
                   Update: {
-                    "created_at"?: string,"home_lat"?: number | null,"home_lon"?: number | null,"style_notes"?: string | null,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
+                    "auto_pick"?: boolean,"created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"last_success_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"last_success_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"last_success_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
