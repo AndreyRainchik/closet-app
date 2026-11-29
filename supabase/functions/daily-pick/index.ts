@@ -1,6 +1,7 @@
 // Daily outfit picks.
 //   { mode: "cron" }       — from pg_cron with the x-cron-secret header: make picks (and push)
-//                            for every user whose local pick time has passed and who has none today.
+//                            for every user with automatic picks on whose local pick time has
+//                            passed and who has none today.
 //   { mode: "generate" }   — signed-in user: make (or remake) today's picks now.
 //   { mode: "test-push" }  — signed-in user: send a test notification to their devices.
 // Deployed with --no-verify-jwt so cron can call it; user modes verify the JWT here.
@@ -28,6 +29,7 @@ async function runCron() {
     .from('profile')
     .select('user_id, timezone, pick_time, notify')
     .not('home_lat', 'is', null)
+    .eq('auto_pick', true)
   if (error) throw new Error(error.message)
 
   const now = new Date()

@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"profile": {
                   Row: {
-                    "created_at": string,"daily_formality": number,"home_label": string | null,"home_lat": number | null,"home_lon": number | null,"notify": boolean,"pick_time": string,"style_notes": string | null,"timezone": string,"units": Database["public"]['Enums']["units"],"updated_at": string,"user_id": string,"warmth_offset": number
+                    "auto_pick": boolean,"created_at": string,"daily_formality": number,"home_label": string | null,"home_lat": number | null,"home_lon": number | null,"notify": boolean,"pick_time": string,"style_notes": string | null,"timezone": string,"units": Database["public"]['Enums']["units"],"updated_at": string,"user_id": string,"warmth_offset": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
+                    "auto_pick"?: boolean,"created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
                   }
                   Update: {
-                    "created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
+                    "auto_pick"?: boolean,"created_at"?: string,"daily_formality"?: number,"home_label"?: string | null,"home_lat"?: number | null,"home_lon"?: number | null,"notify"?: boolean,"pick_time"?: string,"style_notes"?: string | null,"timezone"?: string,"units"?: Database["public"]['Enums']["units"],"updated_at"?: string,"user_id"?: string,"warmth_offset"?: number
                   }
                   Relationships: [
                     

@@ -43,8 +43,17 @@ export function TodayPage() {
         </div>
       ) : pick.isPending ? null : !pick.data ? (
         <div className="mt-4 rounded-2xl bg-white p-5 text-center shadow-sm">
-          <p className="text-stone-700">No picks yet today.</p>
-          <p className="mt-1 text-sm text-stone-500">They arrive automatically after {p?.pick_time.slice(0, 5)}.</p>
+          {p?.auto_pick ? (
+            <>
+              <p className="text-stone-700">No picks yet today.</p>
+              <p className="mt-1 text-sm text-stone-500">They arrive automatically after {p.pick_time.slice(0, 5)}, or get them now.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-stone-700">Want outfit ideas for today?</p>
+              <p className="mt-1 text-sm text-stone-500">Automatic picks are off. Turn them on in Settings to get them each morning.</p>
+            </>
+          )}
           <Button className="mt-4" disabled={generate.isPending} onClick={() => generate.mutate()}>
             {generate.isPending ? 'Checking the weather and your closet…' : 'Get today’s picks'}
           </Button>

@@ -53,19 +53,37 @@ export function SettingsPage() {
                 <ScaleInput value={p.daily_formality} onChange={(n) => update.mutate({ daily_formality: n })} labels={FORMALITY_SCALE} />
               </Field>
 
-              <Field label="Morning pick time" hint="Picks are made (and sent) after this time each day, in your home time zone.">
-                <input
-                  type="time" className={inputClass} value={p.pick_time.slice(0, 5)}
-                  onChange={(e) => e.target.value && update.mutate({ pick_time: e.target.value })}
-                />
-              </Field>
+              <div className="flex flex-col gap-1.5">
+                <label className="flex items-center gap-3">
+                  <input
+                    type="checkbox" className="h-5 w-5" checked={p.auto_pick}
+                    onChange={(e) => update.mutate({ auto_pick: e.target.checked })}
+                  />
+                  <span className="text-sm font-medium text-stone-700">Automatic morning picks</span>
+                </label>
+                <span className="text-xs text-stone-500">
+                  {p.auto_pick
+                    ? 'Picks are made for you each morning.'
+                    : 'Off: tap “Get today’s picks” on the Today screen when you want ideas.'}
+                </span>
+              </div>
+
+              {p.auto_pick && (
+                <Field label="Morning pick time" hint="Picks are made (and sent) after this time each day, in your home time zone.">
+                  <input
+                    type="time" className={inputClass} value={p.pick_time.slice(0, 5)}
+                    onChange={(e) => e.target.value && update.mutate({ pick_time: e.target.value })}
+                  />
+                </Field>
+              )}
 
               <StyleNotes initial={p.style_notes ?? ''} onSave={(style_notes) => update.mutate({ style_notes: style_notes || null })} />
             </div>
             <ErrorText error={update.error} />
           </section>
 
-          <Notifications notify={p.notify} onNotifyChange={(notify) => update.mutate({ notify })} />
+          {/* Notifications only accompany automatic picks. */}
+          {p.auto_pick && <Notifications notify={p.notify} onNotifyChange={(notify) => update.mutate({ notify })} />}
 
           <section className="rounded-2xl bg-white p-4 shadow-sm">
             <p className="text-stone-600">

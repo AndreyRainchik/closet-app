@@ -66,7 +66,7 @@ The tag vocabulary (categories, colors, patterns, seasons, warmth/formality scal
 | `daily_picks` | date, candidates jsonb (3 picks: id, items [{slot,item_id}], reason, source, swapped), weather jsonb, chosen_index, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason (user's note) |
 | `trips` | destination, lat, lon, start_date, end_date, activities[], laundry_available, weather_summary jsonb |
 | `packing_items` | trip_id, item_id, packed, days_used int[] |
-| `profile` | home_lat, home_lon, home_label, timezone, units, warmth_offset (−2…2; each step = dress as if 3 °C colder), daily_formality, pick_time, notify, style_notes |
+| `profile` | home_lat, home_lon, home_label, timezone, units, warmth_offset (−2…2; each step = dress as if 3 °C colder), daily_formality, auto_pick (cron skips when off; Today offers a button), pick_time, notify, style_notes |
 | `push_subscriptions` | endpoint (unique), p256dh, auth, user_agent, last_success_at — one row per device |
 | `intake_drafts` | photo_path, cutout_path, status (`pending` / `tagging` / `ready` / `error`), tags jsonb, ai_meta, error. Id is reused as the item id on save. |
 | `ai_log` | fn, provider, model, input/output tokens, duration_ms, request, response, error (written by edge functions with the service role) |
