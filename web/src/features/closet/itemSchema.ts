@@ -80,6 +80,23 @@ export function formFromTags(tags: unknown): ItemFormInput {
   }
 }
 
+/**
+ * Prefill for a draft: AI tags, plus what a product page said (URL imports). The page wins
+ * for price, link and (if the AI saw no logo) brand; the AI wins for everything visual.
+ */
+export function formFromDraft(draft: { tags: unknown; source_url: string | null; source: unknown }): ItemFormInput {
+  const form = formFromTags(draft.tags)
+  const src = (draft.source && typeof draft.source === 'object' ? draft.source : {}) as Record<string, unknown>
+  const price = typeof src.price === 'number' && src.price > 0 ? String(src.price) : ''
+  return {
+    ...form,
+    name: form.name || str(src.name),
+    brand: str(src.brand) || form.brand,
+    price: price || form.price,
+    source_url: draft.source_url ?? form.source_url,
+  }
+}
+
 export function formFromItem(item: Item): ItemFormInput {
   return {
     name: item.name ?? '',

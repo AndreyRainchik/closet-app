@@ -4,7 +4,7 @@ import { ItemImage } from '../../../components/ItemImage'
 import { useSignedUrls } from '../../../lib/photos'
 import { type Draft, isStuck, useDiscardDraft, useDrafts, useRetryTagging, useSaveDraft } from '../api'
 import { ItemForm } from '../ItemForm'
-import { formFromTags, formToRow } from '../itemSchema'
+import { formFromDraft, formToRow } from '../itemSchema'
 
 export function ReviewPage() {
   const drafts = useDrafts()
@@ -77,8 +77,13 @@ function ReviewCard({ draft, src, original }: { draft: Draft; src: string | unde
         <ItemImage src={src} alt="Item" className="h-40 flex-1" />
         {draft.cutout_path && original && <ItemImage src={original} alt="Original photo" className="h-40 w-28" />}
       </div>
+      {draft.source_url && (
+        <a href={draft.source_url} target="_blank" rel="noreferrer" className="mb-3 block truncate text-sm text-stone-500 underline">
+          From {new URL(draft.source_url).hostname.replace(/^www\./, '')}
+        </a>
+      )}
       <ItemForm
-        initial={formFromTags(draft.tags)}
+        initial={formFromDraft(draft)}
         submitLabel="Save to closet"
         busy={save.isPending}
         onSubmit={(values) => save.mutate({ draft, row: formToRow(values) })}

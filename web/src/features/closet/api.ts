@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { removePhotos } from '../../lib/photos'
 import { type Item, type ItemUpdate, supabase, unwrap } from '../../lib/supabase'
@@ -128,5 +129,36 @@ export function useDiscardDraft() {
       await removePhotos(draft.photo_path, draft.cutout_path)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.drafts }),
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Import by URL
+// ---------------------------------------------------------------------------
+
+export type ImportResult = { draft_id: string; status: 'ready' | 'error'; product: { name: string | null; brand: string | null } }
+
+/** An import the server couldn't complete; `fallback` = save the image and add it as a photo. */
+export class ImportError extends Error {
+  readonly fallback: boolean
+  constructor(message: string, fallback: boolean) {
+    super(message)
+    this.fallback = fallback
+  }
+}
+
+export function useImportUrl() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (url: string): Promise<ImportResult> => {
+      const { data, error } = await supabase.functions.invoke<ImportResult>('import-url', { body: { url } })
+      if (error instanceof FunctionsHttpError) {
+        const body = (await error.context.json().catch(() => ({}))) as { error?: string; fallback?: boolean }
+        throw new ImportError(body.error ?? 'Import failed', Boolean(body.fallback))
+      }
+      if (error || !data) throw new ImportError(error?.message ?? 'Import failed', false)
+      return data
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: keys.drafts }),
   })
 }
