@@ -13,5 +13,12 @@
   // Empty: the app has no runtime vars; VITE_* values are baked in at build time.
   "previews": {},
   // Don't delete variables set in the dashboard on deploy.
-  "keep_vars": true
+  "keep_vars": true,
+  // Workers Logs (Dashboard → the Worker → Observability). Requests answered straight from
+  // static assets don't run Worker code, so expect little here; app/back-end activity is in
+  // Supabase (function logs, ai_log, cron.job_run_details).
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
 }
