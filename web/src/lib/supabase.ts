@@ -32,7 +32,7 @@ export type OutfitSource = Enums<'outfit_source'>
 export type PickFeedback = Enums<'pick_feedback'>
 export type Units = Enums<'units'>
 
-export type PhotoBucket = 'originals' | 'cutouts'
+export type PhotoBucket = 'originals' | 'cutouts' | 'thumbs'
 
 /** Throws on a Supabase error, otherwise returns the data (typed as the success branch). */
 export function unwrap<R extends { data: unknown; error: { message: string } | null }>(

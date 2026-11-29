@@ -19,7 +19,7 @@ export function ItemDetailPage() {
 
 function ItemDetail({ item }: { item: NonNullable<ReturnType<typeof useItem>['data']> }) {
   const goBack = useGoBack('/closet')
-  const images = useItemImages([item])
+  const images = useItemImages([item], 'full')
   const update = useUpdateItem()
   const remove = useDeleteItem()
   const stats = useWearStats(item.id)

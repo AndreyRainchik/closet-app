@@ -28,7 +28,8 @@ Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
 ## Architecture rules
 
 - **No API keys in the client.** All AI, weather and push calls go through Supabase edge functions.
-- Background removal happens on the device before upload; upload both original and cutout.
+- Background removal happens on the device before upload; upload original, cutout and a 384px JPEG thumbnail (flattened on the tile color). Grids use thumbnails; the item page uses the cutout. Items without a thumbnail are backfilled by the app.
+- Photos are private: show them via signed URLs from `lib/photos.ts`, which keeps one URL per photo for 7 days (persisted) so the browser and service worker can cache images. Images load with `crossOrigin="anonymous"` so the service worker gets cacheable (non-opaque) responses.
 - **Code applies hard rules, the LLM applies taste.** Filter by weather / availability / formality in code first, send the LLM a small candidate set as text, and have it return **IDs only** (for daily picks: candidate IDs like `C4`, each a code-built combination of item IDs, so the model can't invent outfits). Always validate returned IDs (known candidate, items exist, belong to user, status = available) before saving or showing; fall back to the code ranking if the model fails.
 - The stylist rules (`supabase/functions/_shared/stylist/`) are pure TS with no npm imports, shared by edge functions and the web app (swap suggestions use the same rules as the server).
 - Every LLM call uses a strict JSON schema and logs tokens + raw response.
@@ -59,7 +60,7 @@ The tag vocabulary (categories, colors, patterns, seasons, warmth/formality scal
 
 | Table | Key fields |
 | --- | --- |
-| `items` | name, photo_url, cutout_url (storage paths, private buckets), category (= outfit slot), subcategory, colors[], pattern, material, warmth (1–5), formality (1–5), seasons[], waterproof, status (`available` / `laundry` / `stored` / `retired`), brand, size, price, purchase_date, source_url, ai_raw jsonb |
+| `items` | name, photo_url, cutout_url, thumb_path (storage paths in private buckets `originals` / `cutouts` / `thumbs`), category (= outfit slot), subcategory, colors[], pattern, material, warmth (1–5), formality (1–5), seasons[], waterproof, status (`available` / `laundry` / `stored` / `retired`), brand, size, price, purchase_date, source_url, ai_raw jsonb |
 | `outfits` | name, source (`manual` / `daily` / `trip`), occasion, canvas_layout jsonb |
 | `outfit_items` | outfit_id, item_id, slot (`top` / `bottom` / `one_piece` / `outer` / `shoes` / `accessory`) |
 | `wear_log` | date, outfit_id (nullable), item_ids[], weather jsonb |

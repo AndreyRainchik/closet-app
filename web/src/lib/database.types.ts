@@ -45,28 +45,28 @@ isOneToOne: false
                   ]
                 },"intake_drafts": {
                   Row: {
-                    "ai_meta": Json | null,"created_at": string,"cutout_path": string | null,"error": string | null,"id": string,"photo_path": string,"source": Json | null,"source_url": string | null,"status": Database["public"]['Enums']["draft_status"],"tags": Json | null,"updated_at": string,"user_id": string
+                    "ai_meta": Json | null,"created_at": string,"cutout_path": string | null,"error": string | null,"id": string,"photo_path": string,"source": Json | null,"source_url": string | null,"status": Database["public"]['Enums']["draft_status"],"tags": Json | null,"thumb_path": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id": string,"photo_path": string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id": string,"photo_path": string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"thumb_path"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id"?: string,"photo_path"?: string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id"?: string,"photo_path"?: string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"thumb_path"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"items": {
                   Row: {
-                    "ai_raw": Json | null,"brand": string | null,"category": string,"colors": (string)[],"created_at": string,"cutout_url": string | null,"formality": number,"id": string,"material": string | null,"name": string | null,"pattern": string | null,"photo_url": string | null,"price": number | null,"purchase_date": string | null,"seasons": (string)[],"size": string | null,"source_url": string | null,"status": Database["public"]['Enums']["item_status"],"subcategory": string | null,"updated_at": string,"user_id": string,"warmth": number,"waterproof": boolean
+                    "ai_raw": Json | null,"brand": string | null,"category": string,"colors": (string)[],"created_at": string,"cutout_url": string | null,"formality": number,"id": string,"material": string | null,"name": string | null,"pattern": string | null,"photo_url": string | null,"price": number | null,"purchase_date": string | null,"seasons": (string)[],"size": string | null,"source_url": string | null,"status": Database["public"]['Enums']["item_status"],"subcategory": string | null,"thumb_path": string | null,"updated_at": string,"user_id": string,"warmth": number,"waterproof": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_raw"?: Json | null,"brand"?: string | null,"category": string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality": number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth": number,"waterproof"?: boolean
+                    "ai_raw"?: Json | null,"brand"?: string | null,"category": string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality": number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"thumb_path"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth": number,"waterproof"?: boolean
                   }
                   Update: {
-                    "ai_raw"?: Json | null,"brand"?: string | null,"category"?: string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality"?: number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth"?: number,"waterproof"?: boolean
+                    "ai_raw"?: Json | null,"brand"?: string | null,"category"?: string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality"?: number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"thumb_path"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth"?: number,"waterproof"?: boolean
                   }
                   Relationships: [
                     

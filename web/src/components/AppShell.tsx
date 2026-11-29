@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { backfillThumbnails } from '../lib/thumbs'
 import { useOnline } from './useOnline'
 
 const tabs = [
@@ -11,6 +13,12 @@ const tabs = [
 
 export function AppShell() {
   const online = useOnline()
+  // Once per session, after the first screen has loaded: thumbnails for items that lack one.
+  useEffect(() => {
+    if (!online) return
+    const t = setTimeout(() => void backfillThumbnails(), 3000)
+    return () => clearTimeout(t)
+  }, [online])
   return (
     // The window scrolls (not an inner panel) so ScrollRestoration can put you back where you
     // were, e.g. the same spot in a filtered closet after Back from an item.
