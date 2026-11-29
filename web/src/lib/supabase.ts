@@ -1,0 +1,51 @@
+import { createClient } from '@supabase/supabase-js'
+import type { Database, Enums, Tables, TablesInsert, TablesUpdate } from './database.types'
+import { env } from './env'
+
+export const supabase = createClient<Database>(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    // Magic-link redirects land back on the app with the session in the URL.
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+  },
+})
+
+// Row types, so features never touch the raw generated Database type.
+export type Item = Tables<'items'>
+export type ItemInsert = TablesInsert<'items'>
+export type ItemUpdate = TablesUpdate<'items'>
+export type Outfit = Tables<'outfits'>
+export type OutfitItem = Tables<'outfit_items'>
+export type WearLog = Tables<'wear_log'>
+export type DailyPick = Tables<'daily_picks'>
+export type Trip = Tables<'trips'>
+export type PackingItem = Tables<'packing_items'>
+export type Profile = Tables<'profile'>
+
+export type ItemStatus = Enums<'item_status'>
+export type OutfitSlot = Enums<'outfit_slot'>
+export type OutfitSource = Enums<'outfit_source'>
+export type PickFeedback = Enums<'pick_feedback'>
+export type Units = Enums<'units'>
+
+export type PhotoBucket = 'originals' | 'cutouts'
+
+/** Throws on a Supabase error, otherwise returns the data. */
+export function unwrap<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message)
+  return result.data
+}
+
+/** Storage path for an item photo. RLS requires the first folder to be the user's id. */
+export function photoPath(userId: string, itemId: string, ext: string): string {
+  return `${userId}/${itemId}.${ext}`
+}
+
+/** Short-lived URL for a private photo. */
+export async function signedPhotoUrl(bucket: PhotoBucket, path: string, expiresIn = 3600) {
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, expiresIn)
+  if (error) throw new Error(error.message)
+  return data.signedUrl
+}
