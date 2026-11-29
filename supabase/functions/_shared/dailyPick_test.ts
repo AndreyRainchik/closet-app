@@ -1,6 +1,6 @@
 import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1'
 import { describeCandidate, describeWeather, feedbackLines, pushText } from './dailyPick.ts'
-import type { StylistItem } from './stylist/rules.ts'
+import { planDay, type StylistItem } from './stylist/rules.ts'
 
 const it = (id: string, over: Partial<StylistItem>): StylistItem => ({
   id, name: null, category: 'top', subcategory: null, colors: ['navy'], pattern: 'solid', material: null,
@@ -47,7 +47,11 @@ Deno.test('pushText uses the user units and the top pick', () => {
   const t = pushText({
     pick: {},
     names: new Map([['a', 'Navy crewneck'], ['b', 'Gray chinos']]),
-    weather: { date: '2026-11-30', feelsLow: 4, feelsHigh: 12, tempLow: 5, tempHigh: 13, precipProb: 70, precipMm: 2, windMax: 10, code: 61, relaxLevel: 0, missingRainLayer: false, units: 'imperial' },
+    weather: {
+      date: '2026-11-30', feelsLow: 4, feelsHigh: 12, tempLow: 5, tempHigh: 13, precipProb: 70, precipMm: 2, windMax: 10, code: 61,
+      relaxLevel: 0, missingRainLayer: false, units: 'imperial',
+      target: { plan: planDay({ date: '2026-11-30', feelsLow: 4, feelsHigh: 12, tempLow: 5, tempHigh: 13, precipProb: 70, precipMm: 2, windMax: 10, code: 61 }, 0, 'fall'), warmthOffset: 0, dailyFormality: 2, waterproofOuter: true },
+    },
     picks: [{ id: 'C1', score: 0, reason: '', source: 'ai', items: [{ slot: 'top', item_id: 'a' }, { slot: 'bottom', item_id: 'b' }] }],
   })
   assertEquals(t, { title: 'Today 39–54°F · 70% rain', body: 'Navy crewneck, Gray chinos' })

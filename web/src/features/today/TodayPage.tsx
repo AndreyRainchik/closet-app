@@ -9,6 +9,7 @@ import { CATEGORY_LABELS } from '../../lib/vocab'
 import { useItems } from '../closet/api'
 import { useProfile } from '../settings/api'
 import { type DailyPickRow, type Pick, type PickItem, type Swap, useGeneratePick, useSetFeedback, useTodayPick, useUndoWear, useWearPick } from './api'
+import { TargetCard } from './TargetCard'
 import { WeatherCard } from './WeatherCard'
 
 const name = (i: Item | undefined) => i?.name ?? i?.subcategory ?? i?.category ?? 'Removed item'
@@ -60,7 +61,7 @@ export function TodayPage() {
           <ErrorText error={generate.error} />
         </div>
       ) : (
-        <PickView row={pick.data} byId={byId} images={images} generate={generate} lat={p?.home_lat ?? 0} offset={p?.warmth_offset ?? 0} place={p?.home_label ?? null} units={p?.units ?? 'imperial'} />
+        <PickView row={pick.data} byId={byId} images={images} generate={generate} lat={p?.home_lat ?? 0} offset={p?.warmth_offset ?? 0} dailyFormality={p?.daily_formality ?? 2} place={p?.home_label ?? null} units={p?.units ?? 'imperial'} />
       )}
     </section>
   )
@@ -73,11 +74,12 @@ type ViewProps = {
   generate: ReturnType<typeof useGeneratePick>
   lat: number
   offset: number
+  dailyFormality: number
   place: string | null
   units: 'imperial' | 'metric'
 }
 
-function PickView({ row, byId, images, generate, lat, offset, place, units }: ViewProps) {
+function PickView({ row, byId, images, generate, lat, offset, dailyFormality, place, units }: ViewProps) {
   const feedback = useSetFeedback()
   const undo = useUndoWear()
   const [skipping, setSkipping] = useState(false)
@@ -88,6 +90,9 @@ function PickView({ row, byId, images, generate, lat, offset, place, units }: Vi
   return (
     <div className="mt-4 flex flex-col gap-4">
       {row.weather && <WeatherCard w={row.weather} units={units} place={place} />}
+      {row.weather && row.candidates.length > 0 && (
+        <TargetCard w={row.weather} units={units} fallback={{ warmthOffset: offset, dailyFormality, lat }} />
+      )}
 
       {row.candidates.length === 0 ? (
         <Empty>

@@ -1,6 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { DayWeather, Slot } from '../../lib/stylist'
+import type { DayPlan, DayWeather, Slot } from '../../lib/stylist'
 import { supabase, unwrap } from '../../lib/supabase'
 import type { Json } from '../../lib/database.types'
 import { keys as closetKeys } from '../closet/api'
@@ -9,7 +9,14 @@ import { keys as outfitKeys } from '../outfits/api'
 export type PickItem = { slot: Slot; item_id: string }
 export type Swap = { slot: Slot; from: string; to: string }
 export type Pick = { id: string; items: PickItem[]; score: number; reason: string; source: 'ai' | 'code'; swapped?: Swap[] }
-export type PickWeather = DayWeather & { relaxLevel: number; missingRainLayer: boolean; units: 'imperial' | 'metric' }
+/** What the stylist aimed for (saved with picks made after this was added). */
+export type PickTarget = { plan: DayPlan; warmthOffset: number; dailyFormality: number; waterproofOuter: boolean }
+export type PickWeather = DayWeather & {
+  relaxLevel: number
+  missingRainLayer: boolean
+  units: 'imperial' | 'metric'
+  target?: PickTarget
+}
 
 export type DailyPickRow = {
   id: string

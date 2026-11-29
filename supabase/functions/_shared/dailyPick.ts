@@ -8,14 +8,22 @@ import { HttpError } from './http.ts'
 import { fetchDayWeather } from './openmeteo.ts'
 import { type Candidate, generateCandidates, validatePicks } from './stylist/candidates.ts'
 import { addDays, localDate, seasonFor } from './stylist/dates.ts'
-import { planDay, type StylistItem } from './stylist/rules.ts'
+import { type DayPlan, planDay, type StylistItem } from './stylist/rules.ts'
 import { type DayWeather, describeCode, formatRange } from './stylist/weather.ts'
 
 const ITEM_COLUMNS = 'id, name, category, subcategory, colors, pattern, material, warmth, formality, seasons, waterproof, status'
 
 export type SavedPick = Candidate & { reason: string; source: 'ai' | 'code' }
 
-export type PickWeather = DayWeather & { relaxLevel: number; missingRainLayer: boolean; units: 'imperial' | 'metric' }
+/** What the stylist aimed for, saved with the picks so the app shows exactly what was used. */
+export type PickTarget = { plan: DayPlan; warmthOffset: number; dailyFormality: number; waterproofOuter: boolean }
+
+export type PickWeather = DayWeather & {
+  relaxLevel: number
+  missingRainLayer: boolean
+  units: 'imperial' | 'metric'
+  target: PickTarget
+}
 
 const itemLabel = (i: { name: string | null; subcategory: string | null; category: string }) =>
   i.name ?? i.subcategory ?? i.category
@@ -115,7 +123,18 @@ export async function makeDailyPick(db: SupabaseClient, admin: SupabaseClient, u
     { items: closet, plan, daysSinceWorn, dailyFormality: profile.daily_formality },
     (relax) => planDay(day, profile.warmth_offset, season, relax),
   )
-  const weather: PickWeather = { ...day, relaxLevel: gen.relaxLevel, missingRainLayer: gen.missingRainLayer, units: profile.units }
+  const weather: PickWeather = {
+    ...day,
+    relaxLevel: gen.relaxLevel,
+    missingRainLayer: gen.missingRainLayer,
+    units: profile.units,
+    target: {
+      plan: gen.plan,
+      warmthOffset: profile.warmth_offset,
+      dailyFormality: profile.daily_formality,
+      waterproofOuter: gen.waterproofOuter,
+    },
+  }
   const byId = new Map(closet.map((i) => [i.id, i]))
 
   // Names for the feedback lines, including items no longer available.

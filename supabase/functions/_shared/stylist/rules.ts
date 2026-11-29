@@ -89,6 +89,13 @@ export function planDay(w: DayWeather, warmthOffset: number, season: Season, rel
   }
 }
 
+/** Item warmth levels (whole numbers 1–5) that qualify for a slot, or null if none do. */
+export function allowedWarmth(plan: DayPlan, slot: Slot): { min: number; max: number } | null {
+  const min = Math.max(1, Math.ceil(plan.target[slot] - plan.tolerance[slot] - 1e-9))
+  const max = Math.min(5, Math.floor(plan.target[slot] + plan.tolerance[slot] + 1e-9))
+  return min <= max ? { min, max } : null
+}
+
 export function warmthFits(item: StylistItem, slot: Slot, plan: DayPlan): boolean {
   return Math.abs(item.warmth - plan.target[slot]) <= plan.tolerance[slot]
 }

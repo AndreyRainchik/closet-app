@@ -63,7 +63,7 @@ The tag vocabulary (categories, colors, patterns, seasons, warmth/formality scal
 | `outfits` | name, source (`manual` / `daily` / `trip`), occasion, canvas_layout jsonb |
 | `outfit_items` | outfit_id, item_id, slot (`top` / `bottom` / `one_piece` / `outer` / `shoes` / `accessory`) |
 | `wear_log` | date, outfit_id (nullable), item_ids[], weather jsonb |
-| `daily_picks` | date, candidates jsonb (3 picks: id, items [{slot,item_id}], reason, source, swapped), weather jsonb, chosen_index, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason (user's note) |
+| `daily_picks` | date, candidates jsonb (3 picks: id, items [{slot,item_id}], reason, source, swapped), weather jsonb (forecast + `target`: the plan, warmth offset, formality and rain rule used), chosen_index, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason (user's note) |
 | `trips` | destination, lat, lon, start_date, end_date, activities[], laundry_available, weather_summary jsonb |
 | `packing_items` | trip_id, item_id, packed, days_used int[] |
 | `profile` | home_lat, home_lon, home_label, timezone, units, warmth_offset (−2…2; each step = dress as if 3 °C colder), daily_formality, auto_pick (cron skips when off; Today offers a button), pick_time, notify, style_notes |

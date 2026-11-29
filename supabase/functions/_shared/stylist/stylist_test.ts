@@ -1,7 +1,7 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1'
 import { generateCandidates, validatePicks } from './candidates.ts'
 import { addDays, localDate, localMinutes, seasonFor, timeToMinutes } from './dates.ts'
-import { itemAllowed, planDay, RAIN_THRESHOLD, type StylistItem, warmthFor } from './rules.ts'
+import { allowedWarmth, itemAllowed, planDay, RAIN_THRESHOLD, type StylistItem, warmthFor } from './rules.ts'
 import { type DayWeather, formatRange, summarizeDay } from './weather.ts'
 
 const day = (over: Partial<DayWeather> = {}): DayWeather => ({
@@ -198,4 +198,31 @@ Deno.test('season flips south of the equator', () => {
 Deno.test('formatRange in both units', () => {
   assertEquals(formatRange(10, 20, 'metric'), '10–20°C')
   assertEquals(formatRange(10, 20, 'imperial'), '50–68°F')
+})
+
+Deno.test('allowedWarmth lists the whole warmth levels that qualify', () => {
+  const plan = planDay(day({ feelsLow: 4, feelsHigh: 14 }), 0, 'fall')
+  // Every level in the range passes warmthFits, the neighbours don't.
+  for (const slot of ['top', 'bottom', 'outer', 'shoes'] as const) {
+    const r = allowedWarmth(plan, slot)!
+    for (let w = 1; w <= 5; w++) {
+      assertEquals(itemAllowed(item(slot, w), slot, plan), w >= r.min && w <= r.max, `${slot} ${w}`)
+    }
+  }
+})
+
+Deno.test('generateCandidates reports the loosened plan it actually used', () => {
+  const items = [item('top', 5), item('bottom', 5)]
+  const w = day({ feelsLow: 28, feelsHigh: 33 })
+  const strict = planDay(w, 0, 'summer')
+  const res = generateCandidates({ items, plan: strict, daysSinceWorn: {}, dailyFormality: 2 }, (r) => planDay(w, 0, 'summer', r))
+  assert(res.plan.tolerance.top > strict.tolerance.top)
+  assertEquals(allowedWarmth(res.plan, 'top'), { min: 1, max: 5 })
+})
+
+Deno.test('generateCandidates reports when the outer had to be waterproof', () => {
+  const items = closet()
+  const w = day({ feelsLow: 14, feelsHigh: 19, precipProb: 80 })
+  const res = generateCandidates({ items, plan: planDay(w, 0, 'fall'), daysSinceWorn: {}, dailyFormality: 2 }, (r) => planDay(w, 0, 'fall', r))
+  assertEquals(res.waterproofOuter, true)
 })

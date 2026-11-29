@@ -26,6 +26,10 @@ export type GenerateResult = {
   relaxLevel: number
   /** Rain is likely but the closet has no waterproof outer layer that fits. */
   missingRainLayer: boolean
+  /** The plan the returned candidates were built with (loosened if relaxLevel > 0). */
+  plan: DayPlan
+  /** Whether the outer layer had to be waterproof. */
+  waterproofOuter: boolean
 }
 
 const NEUTRALS = new Set(['black', 'white', 'gray', 'cream', 'beige', 'navy', 'brown', 'denim'])
@@ -145,10 +149,12 @@ export function generateCandidates(input: GenerateInput, replan: (relax: number)
         candidates,
         relaxLevel: level === 1 ? 0 : level, // dropping only the rain-layer requirement isn't "relaxed" warmth
         missingRainLayer: wantsRainLayer ? level >= 1 : input.plan.rain && !input.items.some((i) => i.category === 'outer'),
+        plan,
+        waterproofOuter: step.requireWaterproofOuter,
       }
     }
   }
-  return { candidates: [], relaxLevel: ladder.length, missingRainLayer: input.plan.rain }
+  return { candidates: [], relaxLevel: ladder.length, missingRainLayer: input.plan.rain, plan: input.plan, waterproofOuter: false }
 }
 
 /** Keep only picks whose items all exist, belong to the user, and are available. */
