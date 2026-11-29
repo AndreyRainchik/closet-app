@@ -45,3 +45,35 @@ no `404.html`. Cache headers live in `web/public/_headers`.
 2. Create your account (in Safari or the app), tap the confirmation link in the email, then open the app
    from the home screen and sign in with your email and password.
 3. Turn on Airplane Mode, close the app, reopen it: the shell and your session should load.
+
+# Manual setup (M1)
+
+## 1. AI key and function secrets
+
+Create an API key at https://platform.claude.com (Settings → API keys), then put the secrets in
+`supabase/.env.local` (gitignored) so the key never lands in shell history:
+
+```sh
+AI_PROVIDER=anthropic
+AI_API_KEY=sk-ant-...
+AI_MODEL_FAST=claude-haiku-5-5     # tagging
+AI_MODEL_STRONG=claude-opus-5-5    # ranking and trip plans (M2/M3)
+```
+
+## 2. Push the schema and deploy the function (from `web/`)
+
+```sh
+npx supabase db push --remote --workdir ..
+npx supabase secrets set --env-file ../supabase/.env.local --workdir ..
+npx supabase functions deploy tag-item --use-api --workdir ..
+npm run gen:types
+```
+
+Do this **before** merging the M1 branch: the new frontend expects the new tables.
+
+## 3. Check it
+
+Add one photo in the app (Closet → + Add). The first run downloads the background-removal model
+(~40 MB). Within a few seconds the item should appear under "to review" with tags filled in.
+Every AI call is recorded in the `ai_log` table (tokens, raw response, errors): Supabase dashboard →
+Table Editor → `ai_log`.

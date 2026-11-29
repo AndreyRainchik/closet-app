@@ -34,8 +34,10 @@ export type Units = Enums<'units'>
 
 export type PhotoBucket = 'originals' | 'cutouts'
 
-/** Throws on a Supabase error, otherwise returns the data. */
-export function unwrap<T>(result: { data: T; error: { message: string } | null }): T {
+/** Throws on a Supabase error, otherwise returns the data (typed as the success branch). */
+export function unwrap<R extends { data: unknown; error: { message: string } | null }>(
+  result: R,
+): Extract<R, { error: null }>['data'] {
   if (result.error) throw new Error(result.error.message)
   return result.data
 }

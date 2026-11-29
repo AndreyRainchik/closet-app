@@ -39,19 +39,25 @@ One module (edge function shared code), e.g. `supabase/functions/_shared/ai/`:
 
 ```ts
 interface AIProvider {
-  tagItem(image: Blob | URL): Promise<ItemTags>;            // vision, cheap tier
-  rankOutfits(input: RankInput): Promise<RankedOutfit[]>;    // text, strong tier
-  planTrip(input: TripInput): Promise<TripPlan>;             // text, strong tier
+  tagItem(input: TagItemInput): Promise<AIResult<ItemTags>>;          // vision, cheap tier
+  rankOutfits(input: RankInput): Promise<AIResult<RankedOutfit[]>>;   // text, strong tier (M2)
+  planTrip(input: TripInput): Promise<AIResult<TripPlan>>;            // text, strong tier (M3)
 }
+// AIResult = { value, provider, model, usage: { inputTokens, outputTokens }, raw } — callers log it to ai_log.
 ```
 
 Provider and model names come from env vars (`AI_PROVIDER`, `AI_MODEL_FAST`, `AI_MODEL_STRONG`). Validate every response with zod.
+Implemented: `anthropic` (Claude; structured outputs via `messages.parse` + zod). OpenAI / Gemini / xAI adapters get added for the bake-off.
+Current defaults: `AI_MODEL_FAST=claude-haiku-5-5`, `AI_MODEL_STRONG=claude-opus-5-5`.
+
+The tag vocabulary (categories, colors, patterns, seasons, warmth/formality scales) lives in
+`supabase/functions/_shared/vocab.ts` and is imported by the web app too; DB check constraints mirror it.
 
 ## Data model
 
 | Table | Key fields |
 | --- | --- |
-| `items` | photo_url, cutout_url, category, subcategory, colors[], pattern, material, warmth (1–5), formality (1–5), seasons[], waterproof, status (`available` / `laundry` / `stored` / `retired`), brand, size, price, purchase_date, source_url, ai_raw jsonb |
+| `items` | name, photo_url, cutout_url (storage paths, private buckets), category (= outfit slot), subcategory, colors[], pattern, material, warmth (1–5), formality (1–5), seasons[], waterproof, status (`available` / `laundry` / `stored` / `retired`), brand, size, price, purchase_date, source_url, ai_raw jsonb |
 | `outfits` | name, source (`manual` / `daily` / `trip`), occasion, canvas_layout jsonb |
 | `outfit_items` | outfit_id, item_id, slot (`top` / `bottom` / `one_piece` / `outer` / `shoes` / `accessory`) |
 | `wear_log` | date, outfit_id (nullable), item_ids[], weather jsonb |
@@ -59,6 +65,8 @@ Provider and model names come from env vars (`AI_PROVIDER`, `AI_MODEL_FAST`, `AI
 | `trips` | destination, lat, lon, start_date, end_date, activities[], laundry_available, weather_summary jsonb |
 | `packing_items` | trip_id, item_id, packed, days_used int[] |
 | `profile` | home_lat, home_lon, units, warmth_offset (runs warm/cold), style_notes |
+| `intake_drafts` | photo_path, cutout_path, status (`pending` / `tagging` / `ready` / `error`), tags jsonb, ai_meta, error. Id is reused as the item id on save. |
+| `ai_log` | fn, provider, model, input/output tokens, duration_ms, request, response, error (written by edge functions with the service role) |
 
 Warmth, formality and status are required on every item; the stylist depends on them.
 
@@ -68,7 +76,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
 1. Camera or library (multi-select for batch add).
 2. Background removal on device → upload original + cutout.
 3. Edge function `tag-item` → `tagItem()` with JSON schema.
-4. Review card: user confirms/edits tags. Store corrections; reuse a few as examples in future tagging prompts.
+4. Review card: user confirms/edits tags. Corrections are derived by diffing `items.ai_raw.tags` against the saved item; the 5 most recent are sent as hints in future tagging prompts.
 
 ### Daily outfit pick (M2)
 1. `pg_cron` triggers edge function `daily-pick` each morning.
