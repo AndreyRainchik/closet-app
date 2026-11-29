@@ -10,7 +10,7 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "generate-pwa-assets": "pwa-assets-generator",
-    "gen:types": "supabase gen types typescript --linked --schema public --workdir .. > src/lib/database.types.ts"
+    "gen:types": "supabase gen types typescript --remote --schema public --workdir .. > src/lib/database.types.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

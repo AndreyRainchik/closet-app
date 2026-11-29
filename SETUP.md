@@ -10,9 +10,10 @@ Things the code can't do for you. Do them once, in this order.
    cd web
    npx supabase login
    npx supabase link --project-ref <project-ref> --workdir ..
-   npx supabase db push --workdir ..
+   npx supabase db push --remote --workdir ..
    npm run gen:types          # regenerates src/lib/database.types.ts from the live schema
    ```
+   Supabase CLI v3 targets a local Docker stack by default; `--remote` means the linked project.
 3. **Auth → Sign In / Providers → Email:** enabled. Optionally turn off "Allow new users to sign up" after you
    (and the second user) have signed in once.
 4. **Auth → URL Configuration:**
