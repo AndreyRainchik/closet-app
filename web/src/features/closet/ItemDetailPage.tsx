@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { useGoBack } from '../../components/useGoBack'
 import { ItemImage } from '../../components/ItemImage'
 import { Page } from '../../components/Page'
 import { Button, Chip, Empty, ErrorText } from '../../components/ui'
@@ -12,12 +13,12 @@ export function ItemDetailPage() {
   const { id } = useParams()
   const { data: item, isPending } = useItem(id)
   if (isPending) return null
-  if (!item) return <Page title="Item"><Empty>Item not found.</Empty></Page>
+  if (!item) return <Page title="Item" back={{ fallback: '/closet' }}><Empty>Item not found.</Empty></Page>
   return <ItemDetail key={item.id} item={item} />
 }
 
 function ItemDetail({ item }: { item: NonNullable<ReturnType<typeof useItem>['data']> }) {
-  const navigate = useNavigate()
+  const goBack = useGoBack('/closet')
   const images = useItemImages([item])
   const update = useUpdateItem()
   const remove = useDeleteItem()
@@ -25,11 +26,11 @@ function ItemDetail({ item }: { item: NonNullable<ReturnType<typeof useItem>['da
 
   const onDelete = () => {
     if (!window.confirm('Delete this item and its photos? To keep its history, set it to Retired instead.')) return
-    remove.mutate(item, { onSuccess: () => navigate('/closet', { replace: true }) })
+    remove.mutate(item, { onSuccess: goBack })
   }
 
   return (
-    <Page title={item.name ?? item.subcategory ?? 'Item'}>
+    <Page title={item.name ?? item.subcategory ?? 'Item'} back={{ fallback: '/closet' }}>
       <ItemImage src={images[item.id]} alt={item.name ?? 'Item'} className="h-72" />
       <p className="mt-3 text-sm text-stone-600">
         {stats.data
