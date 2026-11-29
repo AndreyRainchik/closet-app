@@ -3,7 +3,8 @@
 // phone); tagging runs server-side in the background as soon as each upload lands.
 import { useSyncExternalStore } from 'react'
 import { removeBackground } from '../../../lib/bgremoval'
-import { canvasToBlob, decodeImage, drawScaled, trimTransparent } from '../../../lib/image'
+import { canvasToBlob, decodeImage, drawScaled, makeThumbnail, trimTransparent } from '../../../lib/image'
+import { IMMUTABLE_CACHE } from '../../../lib/photos'
 import { queryClient } from '../../../lib/queryClient'
 import { photoPath, supabase } from '../../../lib/supabase'
 import { keys, tagDraft } from '../api'
@@ -109,13 +110,19 @@ async function processJob(id: string) {
     bitmap.close()
 
     update(id, { status: 'uploading', detail: undefined })
+    const thumb = await makeThumbnail(cutout ?? original)
     const photo = photoPath(userId, id, 'jpg')
     const cut = cutout ? photoPath(userId, id, 'png') : null
-    const uploads = [supabase.storage.from('originals').upload(photo, original, { contentType: 'image/jpeg', upsert: true })]
-    if (cutout && cut) uploads.push(supabase.storage.from('cutouts').upload(cut, cutout, { contentType: 'image/png', upsert: true }))
+    const thumbPath = photoPath(userId, id, 'jpg')
+    const opts = (contentType: string) => ({ contentType, upsert: true, cacheControl: IMMUTABLE_CACHE })
+    const uploads = [
+      supabase.storage.from('originals').upload(photo, original, opts('image/jpeg')),
+      supabase.storage.from('thumbs').upload(thumbPath, thumb, opts('image/jpeg')),
+    ]
+    if (cutout && cut) uploads.push(supabase.storage.from('cutouts').upload(cut, cutout, opts('image/png')))
     for (const r of await Promise.all(uploads)) if (r.error) throw new Error(r.error.message)
 
-    const { error } = await supabase.from('intake_drafts').insert({ id, photo_path: photo, cutout_path: cut })
+    const { error } = await supabase.from('intake_drafts').insert({ id, photo_path: photo, cutout_path: cut, thumb_path: thumbPath })
     if (error) throw new Error(error.message)
     files.delete(id)
 

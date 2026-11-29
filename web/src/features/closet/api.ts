@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { removePhotos } from '../../lib/photos'
+import { backfillThumbnails } from '../../lib/thumbs'
 import { type Item, type ItemUpdate, supabase, unwrap } from '../../lib/supabase'
 import type { Database } from '../../lib/database.types'
 
@@ -40,7 +41,7 @@ export function useDeleteItem() {
   return useMutation({
     mutationFn: async (item: Item) => {
       unwrap(await supabase.from('items').delete().eq('id', item.id))
-      await removePhotos(item.photo_url, item.cutout_url)
+      await removePhotos(item.photo_url, item.cutout_url, item.thumb_path)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.items }),
   })
@@ -108,15 +109,18 @@ export function useSaveDraft() {
         id: draft.id,
         photo_url: draft.photo_path,
         cutout_url: draft.cutout_path,
+        thumb_path: draft.thumb_path,
         ai_raw: draft.tags ? { ...(draft.ai_meta as object | null), tags: draft.tags } : null,
       })
       // 23505 = already saved on an earlier attempt whose draft delete failed.
       if (error && error.code !== '23505') throw new Error(error.message)
       unwrap(await supabase.from('intake_drafts').delete().eq('id', draft.id))
     },
-    onSuccess: () => {
+    onSuccess: (_d, { draft }) => {
       void qc.invalidateQueries({ queryKey: keys.items })
       void qc.invalidateQueries({ queryKey: keys.drafts })
+      // URL imports are made server-side without a thumbnail; make one now.
+      if (!draft.thumb_path) void backfillThumbnails()
     },
   })
 }
@@ -126,7 +130,7 @@ export function useDiscardDraft() {
   return useMutation({
     mutationFn: async (draft: Draft) => {
       unwrap(await supabase.from('intake_drafts').delete().eq('id', draft.id))
-      await removePhotos(draft.photo_path, draft.cutout_path)
+      await removePhotos(draft.photo_path, draft.cutout_path, draft.thumb_path)
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.drafts }),
   })

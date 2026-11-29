@@ -57,3 +57,23 @@ export async function trimTransparent(png: Blob, padding = 12): Promise<Blob> {
   out.getContext('2d')!.drawImage(canvas, minX, minY, out.width, out.height, 0, 0, out.width, out.height)
   return canvasToBlob(out, 'image/png')
 }
+
+/** Tile background (Tailwind stone-100); thumbnails are flattened onto it so they can be JPEG. */
+export const TILE_BG = '#f5f5f4'
+export const THUMB_SIZE = 384
+
+/** Small JPEG for grids: fits within THUMB_SIZE, transparent areas filled with the tile color. */
+export async function makeThumbnail(source: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(source)
+  const scale = Math.min(1, THUMB_SIZE / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas not available')
+  ctx.fillStyle = TILE_BG
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  bitmap.close()
+  return canvasToBlob(canvas, 'image/jpeg', 0.82)
+}

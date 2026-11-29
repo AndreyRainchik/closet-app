@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { clearSignedUrls } from '../../lib/photos'
 import { supabase } from '../../lib/supabase'
 import { AuthContext, type AuthState } from './auth-context'
 
@@ -18,6 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       )
     })
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') clearSignedUrls()
       if (!session) setState({ status: 'signed-out' })
       else if (event === 'PASSWORD_RECOVERY') setState({ status: 'recovery', session })
       else setState((prev) => (prev.status === 'recovery' && event !== 'USER_UPDATED' ? prev : { status: 'signed-in', session }))
