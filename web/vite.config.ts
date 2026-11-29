@@ -51,6 +51,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
+        // Push + notification-click handlers (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         // The background-removal library is loaded on demand from its own chunks + CDN.
         globIgnores: ['**/ort*', '**/*.wasm'],
         runtimeCaching: [

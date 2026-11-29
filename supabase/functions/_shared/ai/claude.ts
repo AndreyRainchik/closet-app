@@ -1,7 +1,7 @@
 import { Anthropic, zodOutputFormat } from '../deps.ts'
-import { buildTagUserPrompt, TAG_SYSTEM_PROMPT } from './prompts.ts'
-import { type ItemTags, ItemTagsWireSchema, normalizeTags } from './schemas.ts'
-import { type AIProvider, AIResponseError, type AIResult, type ImageInput, type TagItemInput } from './types.ts'
+import { buildRankUserPrompt, buildTagUserPrompt, RANK_SYSTEM_PROMPT, TAG_SYSTEM_PROMPT } from './prompts.ts'
+import { type ItemTags, ItemTagsWireSchema, normalizeTags, type RankResponse, RankResponseSchema } from './schemas.ts'
+import { type AIProvider, AIResponseError, type AIResult, type ImageInput, type RankInput, type TagItemInput } from './types.ts'
 
 type ClaudeConfig = { apiKey: string; modelFast: string; modelStrong: string }
 
@@ -43,6 +43,28 @@ export class ClaudeProvider implements AIProvider {
 
     return {
       value: normalizeTags(response.parsed_output),
+      provider: this.name,
+      model: response.model,
+      usage: { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens },
+      raw: response,
+    }
+  }
+
+  async rankOutfits(input: RankInput): Promise<AIResult<RankResponse>> {
+    const response = await this.client.messages.parse({
+      model: this.config.modelStrong,
+      max_tokens: 8000,
+      system: RANK_SYSTEM_PROMPT,
+      output_config: { effort: 'medium', format: zodOutputFormat(RankResponseSchema) },
+      messages: [{ role: 'user', content: buildRankUserPrompt(input) }],
+    })
+    if (response.stop_reason === 'refusal') {
+      throw new AIResponseError(`Model declined (${response.stop_details?.category ?? 'no category'})`, response)
+    }
+    if (response.stop_reason === 'max_tokens') throw new AIResponseError('Response truncated at max_tokens', response)
+    if (!response.parsed_output) throw new AIResponseError('No structured output in response', response)
+    return {
+      value: response.parsed_output,
       provider: this.name,
       model: response.model,
       usage: { inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens },

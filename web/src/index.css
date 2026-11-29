@@ -15,13 +15,21 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* iOS Safari renders date inputs with a native intrinsic width and, when empty, a shorter
-   height. Drop the native appearance so they size like the other inputs. */
-input[type='date'] {
+/* iOS Safari renders date/time inputs with a native intrinsic width (overflowing their container)
+   and, when empty, a shorter height. Drop the native appearance so they size like other inputs. */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'],
+input[type='month'] {
   -webkit-appearance: none;
   appearance: none;
+  min-width: 0;
+  max-width: 100%;
   min-height: 2.875rem;
 }
-input[type='date']::-webkit-date-and-time-value {
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value,
+input[type='datetime-local']::-webkit-date-and-time-value,
+input[type='month']::-webkit-date-and-time-value {
   text-align: left;
 }

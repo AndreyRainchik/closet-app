@@ -49,3 +49,52 @@ export function normalizeTags(wire: ItemTagsWire): ItemTags {
     brand: blankToNull(wire.brand),
   })
 }
+
+/** What rankOutfits() asks the model for: candidate ids from the list it was given, best first. */
+export const RankResponseSchema = z.object({
+  picks: z
+    .array(
+      z.object({
+        candidate: z.string().describe('A candidate id from the list, e.g. "C4"'),
+        reason: z.string().describe('One short line (under 100 characters) on why it suits today'),
+      }),
+    )
+    .describe('Exactly 3 different candidates, best first'),
+})
+export type RankResponse = z.infer<typeof RankResponseSchema>
+
+export type RankedPick = { candidate: string; reason: string }
+
+/**
+ * Keep picks that name a real, unused candidate; trim reasons; fill up to `count` from the
+ * code ranking so the user always gets a full set.
+ */
+export function validateRanking(
+  response: RankResponse,
+  candidateIds: string[],
+  count = 3,
+): { picks: (RankedPick & { source: 'ai' | 'code' })[]; dropped: number } {
+  const known = new Set(candidateIds)
+  const seen = new Set<string>()
+  const picks: (RankedPick & { source: 'ai' | 'code' })[] = []
+  let dropped = 0
+  for (const p of response.picks) {
+    const id = p.candidate.trim().toUpperCase()
+    if (!known.has(id) || seen.has(id)) {
+      dropped++
+      continue
+    }
+    seen.add(id)
+    const reason = p.reason.trim().replace(/\s+/g, ' ')
+    picks.push({ candidate: id, reason: reason.length > 140 ? `${reason.slice(0, 139)}…` : reason, source: 'ai' })
+    if (picks.length === count) break
+  }
+  for (const id of candidateIds) {
+    if (picks.length >= count) break
+    if (!seen.has(id)) {
+      seen.add(id)
+      picks.push({ candidate: id, reason: '', source: 'code' })
+    }
+  }
+  return { picks, dropped }
+}

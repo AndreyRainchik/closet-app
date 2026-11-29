@@ -1,5 +1,5 @@
 import { CATEGORIES, FORMALITY_SCALE, WARMTH_SCALE } from '../vocab.ts'
-import type { ProductHints, TagCorrection } from './types.ts'
+import type { ProductHints, RankInput, TagCorrection } from './types.ts'
 
 const scale = (s: Record<number, string>) =>
   Object.entries(s)
@@ -14,6 +14,7 @@ Categories (the outfit slot the item fills): ${CATEGORIES.join(', ')}.
 
 Warmth (for the item on its own):
 ${scale(WARMTH_SCALE)}
+For outer layers, rate warmth as the outermost layer outdoors, not by fabric alone: blazers, sport coats, suit jackets, cardigans and shackets are 2–3 even in wool; wool overcoats, peacoats and lined jackets are 4; down or insulated parkas are 5.
 
 Formality:
 ${scale(FORMALITY_SCALE)}
@@ -72,5 +73,24 @@ export function buildTagUserPrompt({ hasCutout, corrections, product }: PromptIn
       ),
     )
   }
+  return lines.join('\n')
+}
+
+export const RANK_SYSTEM_PROMPT = `You are a personal stylist choosing today's outfit from the user's own clothes.
+A program has already filtered for weather, warmth, rain and availability, so every candidate is wearable today. Your job is taste: pick the 3 candidates the user is most likely to actually wear and feel good in.
+
+Weigh, in order: the user's recent feedback and style notes; colors and textures that work together; how the outfit fits the day's weather and their usual formality; variety from what they wore recently.
+On cold days the outer layer is for warmth: prefer a proper coat over a blazer or sport coat when both are listed.
+Return candidate ids only, exactly as written in the list. Each reason is one short, specific line a friend would say (e.g. "Navy and olive work well, and the shell covers the afternoon showers"). No preamble.`
+
+export function buildRankUserPrompt(input: RankInput): string {
+  const lines = [
+    `Today: ${input.weather}`,
+    `Usual formality: ${input.dailyFormality} of 5.`,
+  ]
+  if (input.styleNotes?.trim()) lines.push(`Style notes from the user: ${clean(input.styleNotes, 500)}`)
+  if (input.feedback.length > 0) lines.push('', 'Recent days (newest first):', ...input.feedback.map((f) => `- ${f}`))
+  lines.push('', `Candidates (${input.candidates.length}):`, ...input.candidates.map((c) => `${c.id}: ${c.text}`))
+  lines.push('', 'Pick the 3 best candidates, best first.')
   return lines.join('\n')
 }

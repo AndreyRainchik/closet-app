@@ -1,4 +1,4 @@
-import type { ItemTags } from './schemas.ts'
+import type { ItemTags, RankResponse } from './schemas.ts'
 
 export type ImageInput = { data: string; mediaType: 'image/jpeg' | 'image/png' | 'image/webp' }
 
@@ -35,10 +35,23 @@ export type AIResult<T> = {
   raw: unknown
 }
 
+/** Text-only ranking input: code has already applied every hard rule. */
+export type RankInput = {
+  /** One line describing today's forecast. */
+  weather: string
+  /** "C1: top Navy crewneck (wool, warmth 4, formality 3) · bottom …" */
+  candidates: { id: string; text: string }[]
+  /** Recent days' feedback, newest first. */
+  feedback: string[]
+  styleNotes: string | null
+  dailyFormality: number
+}
+
 export interface AIProvider {
   readonly name: string
   tagItem(input: TagItemInput): Promise<AIResult<ItemTags>>
-  // rankOutfits(input: RankInput): Promise<AIResult<RankedOutfit[]>>  — M2
+  /** Raw model ranking; callers must run validateRanking() on it. */
+  rankOutfits(input: RankInput): Promise<AIResult<RankResponse>>
   // planTrip(input: TripInput): Promise<AIResult<TripPlan>>           — M3
 }
 
