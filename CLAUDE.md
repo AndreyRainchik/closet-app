@@ -21,7 +21,7 @@ Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
 | Background removal | `@imgly/background-removal`, runs in the browser (AGPL, fine for personal use). Hosted API only as fallback. |
 | Weather | Open-Meteo (free, no key, attribution required). Forecast up to 16 days; historical archive for trips further out. |
 | Push | Web Push with VAPID keys (iOS requires the PWA installed to the home screen) |
-| Hosting | Cloudflare Pages for the frontend; Supabase hosted free tier for the backend |
+| Hosting | Cloudflare Workers static assets for the frontend (`web/wrangler.jsonc`); Supabase hosted free tier for the backend |
 
 **Explicitly out of scope:** calendar integration, home-screen widgets, virtual try-on, social features.
 
@@ -100,7 +100,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
 - [x] Scaffold React + Vite + TypeScript + Tailwind + `vite-plugin-pwa` (manifest, icons, offline shell)
 - [x] Supabase project: email + password auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
 - [x] Generated Supabase TypeScript types; typed client wrapper
-- [x] Deploy frontend to Cloudflare Pages with HTTPS
+- [x] Deploy frontend to Cloudflare (Workers static assets) with HTTPS
 - **Gate (passed):** installed on iPhone home screen, signs in, opens offline.
 
 ### M1 · Closet MVP  ← **current**

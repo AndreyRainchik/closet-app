@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "closet-app",
+  "compatibility_date": "2026-11-28",
+  // Static PWA: serve the Vite build; unknown paths fall back to index.html for client routing.
+  // public/_headers (copied into dist) sets cache headers.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
