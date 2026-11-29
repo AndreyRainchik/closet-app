@@ -14,3 +14,14 @@ body {
   @apply bg-stone-50 text-stone-900 antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* iOS Safari renders date inputs with a native intrinsic width and, when empty, a shorter
+   height. Drop the native appearance so they size like the other inputs. */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 2.875rem;
+}
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}

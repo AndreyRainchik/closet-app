@@ -9,7 +9,21 @@ export type Database = {
   }
   "public": {
           Tables: {
-            "daily_picks": {
+            "ai_log": {
+                  Row: {
+                    "created_at": string,"duration_ms": number | null,"error": string | null,"fn": string,"id": number,"input_tokens": number | null,"model": string,"output_tokens": number | null,"provider": string,"request": Json | null,"response": Json | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"duration_ms"?: number | null,"error"?: string | null,"fn": string,"id"?: never,"input_tokens"?: number | null,"model": string,"output_tokens"?: number | null,"provider": string,"request"?: Json | null,"response"?: Json | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"duration_ms"?: number | null,"error"?: string | null,"fn"?: string,"id"?: never,"input_tokens"?: number | null,"model"?: string,"output_tokens"?: number | null,"provider"?: string,"request"?: Json | null,"response"?: Json | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"daily_picks": {
                   Row: {
                     "candidates": NonNullable<Json>,"chosen_outfit_id": string | null,"created_at": string,"date": string,"feedback": Database["public"]['Enums']["pick_feedback"] | null,"id": string,"reason": string | null,"updated_at": string,"user_id": string
                   }
@@ -29,16 +43,30 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
-                },"items": {
+                },"intake_drafts": {
                   Row: {
-                    "ai_raw": Json | null,"brand": string | null,"category": string,"colors": (string)[],"created_at": string,"cutout_url": string | null,"formality": number,"id": string,"material": string | null,"pattern": string | null,"photo_url": string | null,"price": number | null,"purchase_date": string | null,"seasons": (string)[],"size": string | null,"source_url": string | null,"status": Database["public"]['Enums']["item_status"],"subcategory": string | null,"updated_at": string,"user_id": string,"warmth": number,"waterproof": boolean
+                    "ai_meta": Json | null,"created_at": string,"cutout_path": string | null,"error": string | null,"id": string,"photo_path": string,"status": Database["public"]['Enums']["draft_status"],"tags": Json | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_raw"?: Json | null,"brand"?: string | null,"category": string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality": number,"id"?: string,"material"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth": number,"waterproof"?: boolean
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id": string,"photo_path": string,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "ai_raw"?: Json | null,"brand"?: string | null,"category"?: string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality"?: number,"id"?: string,"material"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth"?: number,"waterproof"?: boolean
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id"?: string,"photo_path"?: string,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"items": {
+                  Row: {
+                    "ai_raw": Json | null,"brand": string | null,"category": string,"colors": (string)[],"created_at": string,"cutout_url": string | null,"formality": number,"id": string,"material": string | null,"name": string | null,"pattern": string | null,"photo_url": string | null,"price": number | null,"purchase_date": string | null,"seasons": (string)[],"size": string | null,"source_url": string | null,"status": Database["public"]['Enums']["item_status"],"subcategory": string | null,"updated_at": string,"user_id": string,"warmth": number,"waterproof": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_raw"?: Json | null,"brand"?: string | null,"category": string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality": number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth": number,"waterproof"?: boolean
+                  }
+                  Update: {
+                    "ai_raw"?: Json | null,"brand"?: string | null,"category"?: string,"colors"?: (string)[],"created_at"?: string,"cutout_url"?: string | null,"formality"?: number,"id"?: string,"material"?: string | null,"name"?: string | null,"pattern"?: string | null,"photo_url"?: string | null,"price"?: number | null,"purchase_date"?: string | null,"seasons"?: (string)[],"size"?: string | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["item_status"],"subcategory"?: string | null,"updated_at"?: string,"user_id"?: string,"warmth"?: number,"waterproof"?: boolean
                   }
                   Relationships: [
                     
@@ -166,7 +194,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "item_status": "available"|"laundry"|"stored"|"retired","outfit_slot": "top"|"bottom"|"one_piece"|"outer"|"shoes"|"accessory","outfit_source": "manual"|"daily"|"trip","pick_feedback": "liked"|"skipped"|"worn"|"swapped","units": "imperial"|"metric"
+            "draft_status": "pending"|"tagging"|"ready"|"error","item_status": "available"|"laundry"|"stored"|"retired","outfit_slot": "top"|"bottom"|"one_piece"|"outer"|"shoes"|"accessory","outfit_source": "manual"|"daily"|"trip","pick_feedback": "liked"|"skipped"|"worn"|"swapped","units": "imperial"|"metric"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -282,7 +310,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "item_status": ["available", "laundry", "stored", "retired"],"outfit_slot": ["top", "bottom", "one_piece", "outer", "shoes", "accessory"],"outfit_source": ["manual", "daily", "trip"],"pick_feedback": ["liked", "skipped", "worn", "swapped"],"units": ["imperial", "metric"]
+            "draft_status": ["pending", "tagging", "ready", "error"],"item_status": ["available", "laundry", "stored", "retired"],"outfit_slot": ["top", "bottom", "one_piece", "outer", "shoes", "accessory"],"outfit_source": ["manual", "daily", "trip"],"pick_feedback": ["liked", "skipped", "worn", "swapped"],"units": ["imperial", "metric"]
           }
         }
 } as const

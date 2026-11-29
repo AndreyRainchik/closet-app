@@ -4,6 +4,7 @@ import { useOnline } from './useOnline'
 const tabs = [
   { to: '/', label: 'Today' },
   { to: '/closet', label: 'Closet' },
+  { to: '/outfits', label: 'Outfits' },
   { to: '/trips', label: 'Trips' },
   { to: '/settings', label: 'Settings' },
 ]
@@ -20,7 +21,7 @@ export function AppShell() {
       <main className="flex-1 overflow-y-auto">
         <Outlet />
       </main>
-      <nav className="grid grid-cols-4 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="grid grid-cols-5 border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom)]">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}

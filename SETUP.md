@@ -24,24 +24,61 @@ Things the code can't do for you. Do them once, in this order.
 5. **Project Settings → API:** copy the Project URL and the anon / publishable key into `web/.env.local`
    (see `web/.env.example`).
 
-## 2. Cloudflare Pages
+## 2. Cloudflare (Workers with static assets)
 
-1. Push this repo to GitHub.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick the repo.
-3. Build settings:
-   - Framework preset: None (or Vite)
-   - Root directory: `web`
-   - Build command: `npm run build`
-   - Output directory: `dist`
-   - Env vars (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`
-4. Deploy, then put the `*.pages.dev` URL into Supabase's Site URL / Redirect URLs (step 1.4).
+The app deploys as a Worker that only serves static files, configured by `web/wrangler.jsonc`
+(the `name` there must match the Worker's name in the dashboard).
 
-SPA routing works without a `_redirects` file: Pages serves `index.html` for unknown paths when the build has
-no `404.html`. Cache headers live in `web/public/_headers`.
+Dashboard → Workers & Pages → the Worker → Settings → Build:
+- Root directory: `web`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Non-production branch deploy command: `npx wrangler preview` (Cloudflare Previews; needs the `previews`
+  block in `wrangler.jsonc`). `wrangler versions upload` fails on this Worker with a misleading
+  "name must match" error: the build system's Worker tag for branch builds doesn't match the production one.
+- **Build** variables (not runtime variables): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`.
+  Vite bakes them into the app at build time; the Worker itself needs none.
+
+Then put the `*.workers.dev` URL into Supabase's Site URL / Redirect URLs (step 1.4), plus
+`https://*-closet-app.<subdomain>.workers.dev/**` if you want to sign in on preview URLs.
+
+SPA routing comes from `not_found_handling: "single-page-application"`; cache headers from `web/public/_headers`.
 
 ## 3. M0 gate on iPhone
 
-1. Open the Pages URL in Safari → Share → Add to Home Screen.
+1. Open the app URL in Safari → Share → Add to Home Screen.
 2. Create your account (in Safari or the app), tap the confirmation link in the email, then open the app
    from the home screen and sign in with your email and password.
 3. Turn on Airplane Mode, close the app, reopen it: the shell and your session should load.
+
+# Manual setup (M1)
+
+## 1. AI key and function secrets
+
+Create an API key at https://platform.claude.com (Settings → API keys), then put the secrets in
+`supabase/.env.local` (gitignored) so the key never lands in shell history:
+
+```sh
+AI_PROVIDER=anthropic
+AI_API_KEY=sk-ant-...
+AI_MODEL_FAST=claude-haiku-5-5     # tagging
+AI_MODEL_STRONG=claude-opus-5-5    # ranking and trip plans (M2/M3)
+```
+
+## 2. Push the schema and deploy the function (from `web/`)
+
+```sh
+npx supabase db push --remote --workdir ..
+npx supabase secrets set --env-file ../supabase/.env.local --workdir ..
+npx supabase functions deploy tag-item --use-api --workdir ..
+npm run gen:types
+```
+
+Do this **before** merging the M1 branch: the new frontend expects the new tables.
+
+## 3. Check it
+
+Add one photo in the app (Closet → + Add). The first run downloads the background-removal model
+(~40 MB). Within a few seconds the item should appear under "to review" with tags filled in.
+Every AI call is recorded in the `ai_log` table (tokens, raw response, errors): Supabase dashboard →
+Table Editor → `ai_log`.
