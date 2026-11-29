@@ -6,9 +6,11 @@ export const supabase = createClient<Database>(env.VITE_SUPABASE_URL, env.VITE_S
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    // Magic-link redirects land back on the app with the session in the URL.
+    // Email links (sign-up confirmation, password reset) land back on the app with the
+    // session in the URL. Implicit flow, not PKCE: on iOS those links open in Safari, which
+    // doesn't have the PKCE verifier stored by the installed home-screen app.
     detectSessionInUrl: true,
-    flowType: 'pkce',
+    flowType: 'implicit',
   },
 })
 

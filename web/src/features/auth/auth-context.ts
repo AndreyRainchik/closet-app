@@ -1,7 +1,12 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, use } from 'react'
 
-export type AuthState = { status: 'loading' } | { status: 'signed-out' } | { status: 'signed-in'; session: Session }
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signed-out' }
+  | { status: 'signed-in'; session: Session }
+  // Opened a password-reset link: signed in, but must set a new password first.
+  | { status: 'recovery'; session: Session }
 
 export const AuthContext = createContext<AuthState>({ status: 'loading' })
 

@@ -7,11 +7,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // getSession reads the persisted session from localStorage, so this works offline.
+    // Only use it if no auth event has arrived first (e.g. PASSWORD_RECOVERY from a reset link).
     void supabase.auth.getSession().then(({ data }) => {
-      setState(data.session ? { status: 'signed-in', session: data.session } : { status: 'signed-out' })
+      setState((prev) =>
+        prev.status !== 'loading'
+          ? prev
+          : data.session
+            ? { status: 'signed-in', session: data.session }
+            : { status: 'signed-out' },
+      )
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setState(session ? { status: 'signed-in', session } : { status: 'signed-out' })
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!session) setState({ status: 'signed-out' })
+      else if (event === 'PASSWORD_RECOVERY') setState({ status: 'recovery', session })
+      else setState((prev) => (prev.status === 'recovery' && event !== 'USER_UPDATED' ? prev : { status: 'signed-in', session }))
     })
     return () => data.subscription.unsubscribe()
   }, [])

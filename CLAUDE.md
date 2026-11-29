@@ -16,7 +16,7 @@ Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
 | --- | --- |
 | Frontend | React + Vite + TypeScript, `vite-plugin-pwa` (manifest, icons, service worker) |
 | UI | Tailwind + a headless component library, mobile-first |
-| Backend | Supabase: Postgres, auth (email magic link), storage, edge functions, `pg_cron` |
+| Backend | Supabase: Postgres, auth (email + password; magic links don't reach an installed iOS PWA), storage, edge functions, `pg_cron` |
 | AI | Hosted vision + LLM API behind **one provider adapter** (Claude / OpenAI / Gemini / Grok). Cheap tier for tagging, stronger tier for ranking and trip capsules. Provider chosen after a bake-off on 20–30 real items. |
 | Background removal | `@imgly/background-removal`, runs in the browser (AGPL, fine for personal use). Hosted API only as fallback. |
 | Weather | Open-Meteo (free, no key, attribution required). Forecast up to 16 days; historical archive for trips further out. |
@@ -90,7 +90,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
 
 ### M0 · Foundation  ← **start here**
 - [ ] Scaffold React + Vite + TypeScript + Tailwind + `vite-plugin-pwa` (manifest, icons, offline shell)
-- [ ] Supabase project: magic-link auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
+- [ ] Supabase project: email + password auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
 - [ ] Generated Supabase TypeScript types; typed client wrapper
 - [ ] Deploy frontend to Cloudflare Pages with HTTPS
 - **Gate:** installed on iPhone home screen, signs in, opens offline.
