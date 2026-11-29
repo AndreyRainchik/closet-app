@@ -8,12 +8,22 @@ export type TagCorrection = {
   changes: { field: keyof ItemTags; ai: unknown; user: unknown }[]
 }
 
+/** Details read from a product page (URL import). Untrusted web text: hints only. */
+export type ProductHints = {
+  name: string | null
+  brand: string | null
+  color: string | null
+  material: string | null
+  description: string | null
+}
+
 export type TagItemInput = {
-  /** The original photo. */
+  /** The original photo (or the product image for URL imports). */
   photo: ImageInput
   /** Background-removed cutout of the item, if available. */
   cutout?: ImageInput
   corrections: TagCorrection[]
+  product?: ProductHints
 }
 
 /** Every provider call returns this, so the caller can log tokens and the raw response. */

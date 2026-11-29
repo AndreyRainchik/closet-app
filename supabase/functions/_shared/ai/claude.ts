@@ -22,7 +22,10 @@ export class ClaudeProvider implements AIProvider {
     const model = this.config.modelFast
     const content: Anthropic.ContentBlockParam[] = [image(input.photo)]
     if (input.cutout) content.push(image(input.cutout))
-    content.push({ type: 'text', text: buildTagUserPrompt(Boolean(input.cutout), input.corrections) })
+    content.push({
+      type: 'text',
+      text: buildTagUserPrompt({ hasCutout: Boolean(input.cutout), corrections: input.corrections, product: input.product }),
+    })
 
     const response = await this.client.messages.parse({
       model,
