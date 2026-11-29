@@ -28,6 +28,8 @@ export const OUTER_BELOW_C = 16
 export const WINDY_KMH = 25
 /** Each warmth_offset step shifts the felt temperature by this many °C. */
 export const OFFSET_STEP_C = 3
+/** Outer warmth target (≈ 10.5 °C felt) from which only coats (warmth ≥ 4) count as the outer layer. */
+export const COAT_TARGET = 3.75
 /** Tops / one-pieces worn within this many days are left out. */
 export const TOP_REST_DAYS = 3
 
@@ -47,6 +49,10 @@ export type DayPlan = {
   target: Record<Slot, number>
   /** Allowed distance from target per slot. */
   tolerance: Record<Slot, number>
+  /** Hard floor on item warmth per slot (optional: plans saved before it existed lack it). */
+  minWarmth?: Partial<Record<Slot, number>>
+  /** The outer layer is needed for cold, not just rain. */
+  coldOuter?: boolean
   season: Season
 }
 
@@ -61,8 +67,15 @@ export function planDay(w: DayWeather, warmthOffset: number, season: Season, rel
   const windy = w.windMax > WINDY_KMH
   const needsOuter = feelsLow < OUTER_BELOW_C || rain
   const outerFeels = feelsLow - (windy ? 3 : 0)
+  const outerTarget = warmthFor(outerFeels)
+  const coldOuter = needsOuter && outerFeels < OUTER_BELOW_C
   // relax 1–2 widen tolerances; 3+ is the last resort and accepts any warmth.
   const extra = relax >= 3 ? 5 : relax * 0.75
+  // When it's properly cold (about 10°C / 50°F felt and below, outer target ≥ COAT_TARGET) the
+  // outer layer has to be a coat: nothing lighter than warmth 4, so a wool blazer or a rain shell
+  // doesn't count. Milder days keep light layers (shells, blazers) but score under-warm ones lower.
+  const outerFloor =
+    coldOuter && outerTarget >= COAT_TARGET && relax < 3 ? (relax >= 1 ? 3 : 4) : undefined
   return {
     feelsLow,
     feelsHigh,
@@ -75,7 +88,7 @@ export function planDay(w: DayWeather, warmthOffset: number, season: Season, rel
       one_piece: warmthFor(needsOuter ? feelsHigh : mid),
       bottom: warmthFor(mid),
       shoes: warmthFor(mid),
-      outer: warmthFor(outerFeels),
+      outer: outerTarget,
     },
     tolerance: {
       top: 1.25 + extra,
@@ -83,21 +96,24 @@ export function planDay(w: DayWeather, warmthOffset: number, season: Season, rel
       bottom: 1.5 + extra,
       shoes: 1.75 + extra,
       // Rain shells are light: when it's warm and wet, any light waterproof layer will do.
-      outer: (rain && outerFeels > OUTER_BELOW_C ? 2 : 1.25) + extra,
+      // Cold: wide on the warm side (the floor below does the real work).
+      outer: (coldOuter ? 1.5 : rain ? 2 : 1.25) + extra,
     },
+    minWarmth: outerFloor ? { outer: outerFloor } : {},
+    coldOuter,
     season,
   }
 }
 
 /** Item warmth levels (whole numbers 1–5) that qualify for a slot, or null if none do. */
 export function allowedWarmth(plan: DayPlan, slot: Slot): { min: number; max: number } | null {
-  const min = Math.max(1, Math.ceil(plan.target[slot] - plan.tolerance[slot] - 1e-9))
+  const min = Math.max(1, plan.minWarmth?.[slot] ?? 1, Math.ceil(plan.target[slot] - plan.tolerance[slot] - 1e-9))
   const max = Math.min(5, Math.floor(plan.target[slot] + plan.tolerance[slot] + 1e-9))
   return min <= max ? { min, max } : null
 }
 
 export function warmthFits(item: StylistItem, slot: Slot, plan: DayPlan): boolean {
-  return Math.abs(item.warmth - plan.target[slot]) <= plan.tolerance[slot]
+  return Math.abs(item.warmth - plan.target[slot]) <= plan.tolerance[slot] && item.warmth >= (plan.minWarmth?.[slot] ?? 1)
 }
 
 /** Every rule an item must pass to fill a slot today. recentDays: days since last worn (undefined = not recently). */

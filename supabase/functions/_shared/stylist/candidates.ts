@@ -38,7 +38,9 @@ const MAX_USES_PER_ITEM = 4
 
 /** Score of one item on its own: closeness to target warmth, season, recent wear. */
 function itemScore(item: StylistItem, slot: Slot, plan: DayPlan, daysSinceWorn: number | undefined): number {
-  let s = -Math.abs(item.warmth - plan.target[slot])
+  const gap = item.warmth - plan.target[slot]
+  // On cold days an under-warm outer layer is worse than an over-warm one.
+  let s = -Math.abs(gap) * (slot === 'outer' && plan.coldOuter && gap < 0 ? 2 : 1)
   if (item.seasons.length > 0 && !item.seasons.includes(plan.season)) s -= 0.5
   if (daysSinceWorn !== undefined && daysSinceWorn < 7) s -= 0.6 * (1 - daysSinceWorn / 7)
   if (slot === 'shoes' && plan.rain && !item.waterproof) s -= 0.8

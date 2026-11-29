@@ -226,3 +226,53 @@ Deno.test('generateCandidates reports when the outer had to be waterproof', () =
   const res = generateCandidates({ items, plan: planDay(w, 0, 'fall'), daysSinceWorn: {}, dailyFormality: 2 }, (r) => planDay(w, 0, 'fall', r))
   assertEquals(res.waterproofOuter, true)
 })
+
+Deno.test('cold day: a blazer is not an outer layer, a wool overcoat is', () => {
+  const blazer = item('outer', 3, { name: 'Wool blazer', formality: 4 })
+  const overcoat = item('outer', 4, { name: 'Wool overcoat', formality: 4 })
+  const parka = item('outer', 5)
+  for (const feelsLow of [10, 6, 0, -8]) {
+    const plan = planDay(day({ feelsLow, feelsHigh: feelsLow + 6 }), 0, 'winter')
+    assertEquals(itemAllowed(blazer, 'outer', plan), false, `blazer at ${feelsLow}`)
+    assertEquals(itemAllowed(overcoat, 'outer', plan), true, `overcoat at ${feelsLow}`)
+    assertEquals(itemAllowed(parka, 'outer', plan), true, `parka at ${feelsLow}`)
+    assertEquals(allowedWarmth(plan, 'outer')!.min, 4)
+  }
+})
+
+Deno.test('cool but not cold: a blazer or a rain shell still works as the outer layer', () => {
+  const plan = planDay(day({ feelsLow: 13, feelsHigh: 19 }), 0, 'fall')
+  assertEquals(plan.needsOuter, true)
+  assertEquals(itemAllowed(item('outer', 3), 'outer', plan), true)
+  const wet = planDay(day({ feelsLow: 14, feelsHigh: 19, precipProb: 80 }), 0, 'fall')
+  assertEquals(itemAllowed(item('outer', 2, { waterproof: true }), 'outer', wet), true)
+})
+
+Deno.test('the coat floor starts around 10°C felt', () => {
+  assertEquals(allowedWarmth(planDay(day({ feelsLow: 10 }), 0, 'fall'), 'outer')!.min, 4)
+  assert(allowedWarmth(planDay(day({ feelsLow: 11.5 }), 0, 'fall'), 'outer')!.min <= 3)
+})
+
+Deno.test('warm rain: a light shell is still fine, a heavy coat is not', () => {
+  const plan = planDay(day({ feelsLow: 19, feelsHigh: 24, precipProb: 80 }), 0, 'summer')
+  assertEquals(plan.coldOuter, false)
+  assertEquals(itemAllowed(item('outer', 1, { waterproof: true }), 'outer', plan), true)
+  assertEquals(itemAllowed(item('outer', 5, { waterproof: true }), 'outer', plan), false)
+})
+
+Deno.test('cold day ranking puts the overcoat ahead of the blazer when both fit loosened rules', () => {
+  const items = [item('top', 3), item('bottom', 3), item('shoes', 3), item('outer', 3, { name: 'blazer' }), item('outer', 4, { name: 'coat' })]
+  const w = day({ feelsLow: 5, feelsHigh: 11 })
+  const res = generateCandidates({ items, plan: planDay(w, 0, 'winter'), daysSinceWorn: {}, dailyFormality: 2 }, (r) => planDay(w, 0, 'winter', r))
+  const outerOf = (i: number) => items.find((x) => x.id === res.candidates[i]!.items.find((p) => p.slot === 'outer')!.item_id)!.name
+  assertEquals(res.relaxLevel, 0)
+  assertEquals(res.candidates.length, 1)
+  assertEquals(outerOf(0), 'coat')
+})
+
+Deno.test('plans saved before minWarmth existed still work', () => {
+  const plan = planDay(day({ feelsLow: 5 }), 0, 'winter')
+  const old = { ...plan, minWarmth: undefined, coldOuter: undefined }
+  assertEquals(allowedWarmth(old, 'outer')!.min, Math.ceil(plan.target.outer - plan.tolerance.outer))
+  assertEquals(itemAllowed(item('outer', 4), 'outer', old), true)
+})

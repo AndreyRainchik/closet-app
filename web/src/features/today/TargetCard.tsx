@@ -90,6 +90,11 @@ export function TargetCard({ w, units, fallback }: Props) {
               ))}
             </tbody>
           </table>
+          {plan.minWarmth?.outer && (
+            <p className="mt-1 text-xs text-stone-500">
+              Cold enough that only coats count as the outer layer (warmth {plan.minWarmth.outer}+), not blazers or light jackets.
+            </p>
+          )}
           {plan.needsOuter && <p className="mt-1 text-xs text-stone-500">With an outer layer, the top is chosen for the warmest part of the day.</p>}
         </div>
 
