@@ -104,22 +104,22 @@ Warmth, formality and status are required on every item; the stylist depends on 
 - [x] Deploy frontend to Cloudflare (Workers static assets) with HTTPS
 - **Gate (passed):** installed on iPhone home screen, signs in, opens offline.
 
-### M1 · Closet MVP  ← **current**
-- [ ] Add-item flow: camera/library → background removal → upload
-- [ ] `tag-item` edge function + provider adapter + review card
-- [ ] Batch add with background tagging queue
-- [ ] Closet grid with filters (category, color, season, status) and search
-- [ ] Item detail: edit tags, set status
-- [ ] Manual outfit builder; wear log calendar view
-- **Gate:** whole closet entered, tags reviewed.
+### M1 · Closet MVP  ✅ done 2026-11-29
+- [x] Add-item flow: camera/library → background removal → upload
+- [x] `tag-item` edge function + provider adapter + review card
+- [x] Batch add with background tagging queue
+- [x] Closet grid with filters (category, color, season, status) and search
+- [x] Item detail: edit tags, set status
+- [x] Manual outfit builder; wear log calendar view
+- **Gate (passed):** whole closet entered, tags reviewed.
 
-### M1.5 · Import by URL  (moved up from M4)
-- [ ] `import-url` edge function: fetch product page (SSRF-guarded), read JSON-LD / Open Graph (image, name, brand, price), save the product image as a draft, tag it with the page details as hints → review queue
-- [ ] "Import from a product link" on the Add screen; review card prefilled with page price, link and brand
-- [ ] Fallback when a site blocks bots or has no usable image: tell the user to save the image and add it as a photo
-- **Gate:** importing from the shops I actually buy from works, or fails with a clear message.
+### M1.5 · Import by URL  ✅ done 2026-11-29
+- [x] `import-url` edge function: fetch product page (SSRF-guarded), read JSON-LD / Open Graph (image, name, brand, price), save the product image as a draft, tag it with the page details as hints → review queue
+- [x] "Import from a product link" on the Add screen; review card prefilled with page price, link and brand
+- [x] Fallback when a site blocks bots or has no usable image: tell the user to save the image and add it as a photo
+- **Gate (passed):** importing from the shops I actually buy from works, or fails with a clear message.
 
-### M2 · Daily outfit pick
+### M2 · Daily outfit pick  ← **current**
 - [ ] Profile settings: home location, °F, warmth offset
 - [ ] Open-Meteo client
 - [ ] Candidate generator + scoring, with unit tests for weather rules
