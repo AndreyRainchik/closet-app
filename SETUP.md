@@ -19,14 +19,19 @@ Things the code can't do for you. Do them once, in this order.
 4. **Auth → URL Configuration:**
    - Site URL: your Cloudflare Pages URL, e.g. `https://closet-xyz.pages.dev`
    - Redirect URLs: `https://closet-xyz.pages.dev/**`, `http://localhost:3000/**`
-5. **Auth → Emails → Magic Link template:** add the code so the installed iOS app can sign in
+5. **Custom SMTP (free; required before templates can be edited):** Auth → Emails → SMTP Settings.
+   Easiest is Gmail: turn on 2-Step Verification, create an app password at
+   https://myaccount.google.com/apppasswords, then set host `smtp.gmail.com`, port `465`, username = your
+   Gmail address, password = the 16-character app password, sender email = the same address.
+   This also lifts the built-in mailer's limit of a few emails per hour.
+
+   Then **Auth → Emails → Magic Link template:** add the code so the installed iOS app can sign in
    (links from Mail open in Safari, which doesn't share storage with the home-screen app):
    ```html
    <h2>Sign in to Closet</h2>
    <p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
    <p>Or enter this code in the app: <strong>{{ .Token }}</strong></p>
    ```
-   The built-in mailer is rate-limited to a few emails per hour; fine for one or two users.
 6. **Project Settings → API:** copy the Project URL and the anon / publishable key into `web/.env.local`
    (see `web/.env.example`).
 
