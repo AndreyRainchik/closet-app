@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router'
 
 export const inputClass =
-  'w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-stone-900'
+  'w-full min-w-0 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-base outline-none focus:border-stone-900'
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 const variants: Record<Variant, string> = {
@@ -23,7 +23,8 @@ export function ButtonLink({ variant = 'primary', className = '', ...props }: Li
 
 export function Field({ label, error, children, hint }: { label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    // min-w-0: let grid columns shrink below their content's intrinsic width (iOS date inputs).
+    <div className="flex min-w-0 flex-col gap-1.5">
       <span className="text-sm font-medium text-stone-700">{label}</span>
       {children}
       {hint && <span className="text-xs text-stone-500">{hint}</span>}
