@@ -82,3 +82,17 @@ Add one photo in the app (Closet → + Add). The first run downloads the backgro
 (~40 MB). Within a few seconds the item should appear under "to review" with tags filled in.
 Every AI call is recorded in the `ai_log` table (tokens, raw response, errors): Supabase dashboard →
 Table Editor → `ai_log`.
+
+# Manual setup (M1.5: import by URL)
+
+From `web/`, before merging the branch:
+
+```sh
+npx supabase db push --remote --workdir ..
+npx supabase functions deploy tag-item import-url --use-api --workdir ..
+npm run gen:types
+```
+
+`tag-item` is redeployed too: tagging moved into shared code that both functions use.
+No new secrets. Large retailers often block automated requests; those links fail with a
+message suggesting you save the image and add it as a photo.

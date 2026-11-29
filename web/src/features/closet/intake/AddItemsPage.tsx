@@ -1,9 +1,9 @@
-import { useRef } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Page } from '../../../components/Page'
-import { Button } from '../../../components/ui'
+import { Button, inputClass } from '../../../components/ui'
 import { useSession } from '../../auth/auth-context'
-import { useDrafts } from '../api'
+import { ImportError, useDrafts, useImportUrl } from '../api'
 import { addFiles, clearFinished, type Job, type JobStatus, useIntakeJobs } from './queue'
 
 const STATUS_TEXT: Record<JobStatus, string> = {
@@ -45,6 +45,8 @@ export function AddItemsPage() {
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onFiles} />
       <input ref={libraryRef} type="file" accept="image/*" multiple hidden onChange={onFiles} />
 
+      <ImportFromLink />
+
       {toReview > 0 && (
         <Link to="/closet/review" className="mt-4 flex items-center justify-between rounded-xl bg-amber-50 px-4 py-3 text-amber-900">
           <span>{toReview} to review</span>
@@ -83,5 +85,57 @@ function JobRow({ job }: { job: Job }) {
       </div>
       {active && <span className="h-4 w-4 animate-spin rounded-full border-2 border-stone-300 border-t-stone-900" />}
     </li>
+  )
+}
+
+function ImportFromLink() {
+  const [url, setUrl] = useState('')
+  const importUrl = useImportUrl()
+  const err = importUrl.error
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    importUrl.mutate(url.trim(), { onSuccess: () => setUrl('') })
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-6 rounded-2xl bg-white p-4 shadow-sm">
+      <label htmlFor="import-url" className="text-sm font-medium text-stone-700">
+        Or import from a product link
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="import-url"
+          type="url"
+          inputMode="url"
+          required
+          placeholder="https://…"
+          className={inputClass}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
+        <Button type="submit" disabled={importUrl.isPending} className="shrink-0">
+          {importUrl.isPending ? 'Importing…' : 'Import'}
+        </Button>
+      </div>
+      {importUrl.isPending && <p className="mt-2 text-xs text-stone-500">Reading the page and tagging the item. This takes a few seconds.</p>}
+      {importUrl.isSuccess && (
+        <p className="mt-2 text-sm text-stone-700">
+          Added {importUrl.data.product.name ?? 'the item'}
+          {importUrl.data.status === 'error' ? ', but tagging failed. Retry it from the review list.' : '.'}{' '}
+          <Link to="/closet/review" className="underline">
+            Review
+          </Link>
+        </p>
+      )}
+      {err && (
+        <p className="mt-2 text-sm text-red-700">
+          {err.message}.
+          {err instanceof ImportError && err.fallback && (
+            <span className="text-stone-600"> Save the product photo to your phone and use Choose photos instead.</span>
+          )}
+        </p>
+      )}
+    </form>
   )
 }

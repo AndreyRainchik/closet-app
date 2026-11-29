@@ -2,11 +2,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: '17.1'
-  }
+  
   "public": {
           Tables: {
             "ai_log": {
@@ -45,14 +41,14 @@ isOneToOne: false
                   ]
                 },"intake_drafts": {
                   Row: {
-                    "ai_meta": Json | null,"created_at": string,"cutout_path": string | null,"error": string | null,"id": string,"photo_path": string,"status": Database["public"]['Enums']["draft_status"],"tags": Json | null,"updated_at": string,"user_id": string
+                    "ai_meta": Json | null,"created_at": string,"cutout_path": string | null,"error": string | null,"id": string,"photo_path": string,"source": Json | null,"source_url": string | null,"status": Database["public"]['Enums']["draft_status"],"tags": Json | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id": string,"photo_path": string,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id": string,"photo_path": string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id"?: string,"photo_path"?: string,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
+                    "ai_meta"?: Json | null,"created_at"?: string,"cutout_path"?: string | null,"error"?: string | null,"id"?: string,"photo_path"?: string,"source"?: Json | null,"source_url"?: string | null,"status"?: Database["public"]['Enums']["draft_status"],"tags"?: Json | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     

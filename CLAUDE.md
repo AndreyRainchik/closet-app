@@ -113,6 +113,12 @@ Warmth, formality and status are required on every item; the stylist depends on 
 - [ ] Manual outfit builder; wear log calendar view
 - **Gate:** whole closet entered, tags reviewed.
 
+### M1.5 · Import by URL  (moved up from M4)
+- [ ] `import-url` edge function: fetch product page (SSRF-guarded), read JSON-LD / Open Graph (image, name, brand, price), save the product image as a draft, tag it with the page details as hints → review queue
+- [ ] "Import from a product link" on the Add screen; review card prefilled with page price, link and brand
+- [ ] Fallback when a site blocks bots or has no usable image: tell the user to save the image and add it as a photo
+- **Gate:** importing from the shops I actually buy from works, or fails with a clear message.
+
 ### M2 · Daily outfit pick
 - [ ] Profile settings: home location, °F, warmth offset
 - [ ] Open-Meteo client
@@ -129,8 +135,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
 - [ ] Day-by-day view + packing checklist + re-plan
 - **Gate:** used to pack a real trip.
 
-### M4 · Import by URL + stats
-- [ ] Import by URL: paste product link → edge function fetches page, reads JSON-LD / Open Graph (image, name, brand, price) → LLM extraction → review queue. Fallback: save image, add from photo.
+### M4 · Stats + backup
 - [ ] Stats: cost per wear, most/least worn, never worn in 90 days
 - [ ] Weekly backup export (photos + JSON)
 
@@ -153,6 +158,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
     └── functions/
         ├── _shared/ai/       # provider adapter + schemas
         ├── tag-item/
+        ├── import-url/
         ├── daily-pick/
         └── plan-trip/
 ```
