@@ -29,7 +29,8 @@ Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
 
 - **No API keys in the client.** All AI, weather and push calls go through Supabase edge functions.
 - Background removal happens on the device before upload; upload both original and cutout.
-- **Code applies hard rules, the LLM applies taste.** Filter by weather / availability / formality in code first, send the LLM a small candidate set as text, and have it return **item IDs only**. Always validate returned IDs (exist, belong to user, status = available) before saving or showing.
+- **Code applies hard rules, the LLM applies taste.** Filter by weather / availability / formality in code first, send the LLM a small candidate set as text, and have it return **IDs only** (for daily picks: candidate IDs like `C4`, each a code-built combination of item IDs, so the model can't invent outfits). Always validate returned IDs (known candidate, items exist, belong to user, status = available) before saving or showing; fall back to the code ranking if the model fails.
+- The stylist rules (`supabase/functions/_shared/stylist/`) are pure TS with no npm imports, shared by edge functions and the web app (swap suggestions use the same rules as the server).
 - Every LLM call uses a strict JSON schema and logs tokens + raw response.
 - Every table has `user_id` with row-level security, even with one user.
 - Every new table also needs explicit `GRANT`s to `authenticated` (and `service_role`) in the migration that creates it: this project does not auto-expose new tables to the Data API. Without grants the app gets "permission denied for table …". `anon` gets nothing.
@@ -62,10 +63,11 @@ The tag vocabulary (categories, colors, patterns, seasons, warmth/formality scal
 | `outfits` | name, source (`manual` / `daily` / `trip`), occasion, canvas_layout jsonb |
 | `outfit_items` | outfit_id, item_id, slot (`top` / `bottom` / `one_piece` / `outer` / `shoes` / `accessory`) |
 | `wear_log` | date, outfit_id (nullable), item_ids[], weather jsonb |
-| `daily_picks` | date, candidates jsonb, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason |
+| `daily_picks` | date, candidates jsonb (3 picks: id, items [{slot,item_id}], reason, source, swapped), weather jsonb, chosen_index, chosen_outfit_id, feedback (`liked` / `skipped` / `worn` / `swapped`), reason (user's note) |
 | `trips` | destination, lat, lon, start_date, end_date, activities[], laundry_available, weather_summary jsonb |
 | `packing_items` | trip_id, item_id, packed, days_used int[] |
-| `profile` | home_lat, home_lon, units, warmth_offset (runs warm/cold), style_notes |
+| `profile` | home_lat, home_lon, home_label, timezone, units, warmth_offset (−2…2; each step = dress as if 3 °C colder), daily_formality, pick_time, notify, style_notes |
+| `push_subscriptions` | endpoint (unique), p256dh, auth, user_agent, last_success_at — one row per device |
 | `intake_drafts` | photo_path, cutout_path, status (`pending` / `tagging` / `ready` / `error`), tags jsonb, ai_meta, error. Id is reused as the item id on save. |
 | `ai_log` | fn, provider, model, input/output tokens, duration_ms, request, response, error (written by edge functions with the service role) |
 
@@ -159,7 +161,8 @@ Warmth, formality and status are required on every item; the stylist depends on 
         ├── _shared/ai/       # provider adapter + schemas
         ├── tag-item/
         ├── import-url/
-        ├── daily-pick/
+        ├── daily-pick/       # cron / generate / test-push; deploy with --no-verify-jwt
+        ├── geocode/
         └── plan-trip/
 ```
 
@@ -174,18 +177,18 @@ Warmth, formality and status are required on every item; the stylist depends on 
 ## Env vars
 
 ```
-# web/.env.local
+# web/.env.local (and Cloudflare build variables)
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
-VITE_VAPID_PUBLIC_KEY=
+VITE_VAPID_PUBLIC_KEY=        # from _shared/push_keygen.ts
 
-# supabase functions secrets
-AI_PROVIDER=
+# supabase functions secrets (supabase/.env.local → `supabase secrets set --env-file`)
+AI_PROVIDER=anthropic
 AI_API_KEY=
-AI_MODEL_FAST=
-AI_MODEL_STRONG=
-VAPID_PUBLIC_KEY=
-VAPID_PRIVATE_KEY=
+AI_MODEL_FAST=claude-haiku-5-5
+AI_MODEL_STRONG=claude-opus-5-5
+VAPID_KEYS_JSON=              # JWK pair from _shared/push_keygen.ts
 VAPID_SUBJECT=mailto:
+CRON_SECRET=                  # also stored in Vault as 'cron_secret' for the pg_cron job
 ```
 

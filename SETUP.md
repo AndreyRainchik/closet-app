@@ -96,3 +96,54 @@ npm run gen:types
 `tag-item` is redeployed too: tagging moved into shared code that both functions use.
 No new secrets. Large retailers often block automated requests; those links fail with a
 message suggesting you save the image and add it as a photo.
+
+# Manual setup (M2: daily outfit pick)
+
+## 1. Keys and secrets
+
+From `supabase/functions`, generate VAPID keys for Web Push (once):
+
+```sh
+npx -y deno run _shared/push_keygen.ts
+```
+
+Add to `supabase/.env.local` (with a fresh random cron secret, e.g. `openssl rand -hex 32`):
+
+```sh
+VAPID_KEYS_JSON='{"publicKey":{…},"privateKey":{…}}'   # from the keygen output
+VAPID_SUBJECT=mailto:you@example.com
+CRON_SECRET=<random hex>
+```
+
+Add `VITE_VAPID_PUBLIC_KEY=<keygen output>` to `web/.env.local` **and** to the Cloudflare Worker's
+**Build** variables (Production and Preview), then rebuild.
+
+## 2. Schema, secrets, functions (from `web/`)
+
+```sh
+npx supabase db push --remote --workdir ..
+npx supabase secrets set --env-file ../supabase/.env.local --workdir ..
+npx supabase functions deploy daily-pick --no-verify-jwt --use-api --workdir ..
+npx supabase functions deploy geocode --use-api --workdir ..
+npm run gen:types
+```
+
+`daily-pick` must always be deployed with `--no-verify-jwt`: pg_cron calls it with the cron secret
+instead of a user token (the function checks user tokens itself for app requests).
+
+## 3. Vault secrets for the cron job
+
+Supabase dashboard → SQL Editor, run once (same CRON_SECRET as above):
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
+select vault.create_secret('<CRON_SECRET>', 'cron_secret');
+```
+
+Check it's running after 15 minutes: `select * from cron.job_run_details order by start_time desc limit 5;`
+and `select status_code, content::text from net._http_response order by created desc limit 5;`
+
+## 4. In the app
+
+Settings → set home location, units, warmth, pick time → "Turn on for this device" (iPhone: from the
+Home Screen app) → "Send test". Then Today → "Get today's picks".
