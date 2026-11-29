@@ -32,6 +32,7 @@ Full approved plan: https://claude.ai/artifact/Nu2ewpqZykEv7UMgsyoeTV
 - **Code applies hard rules, the LLM applies taste.** Filter by weather / availability / formality in code first, send the LLM a small candidate set as text, and have it return **item IDs only**. Always validate returned IDs (exist, belong to user, status = available) before saving or showing.
 - Every LLM call uses a strict JSON schema and logs tokens + raw response.
 - Every table has `user_id` with row-level security, even with one user.
+- Every new table also needs explicit `GRANT`s to `authenticated` (and `service_role`) in the migration that creates it: this project does not auto-expose new tables to the Data API. Without grants the app gets "permission denied for table …". `anon` gets nothing.
 
 ## Provider adapter
 
