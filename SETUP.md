@@ -33,9 +33,11 @@ Dashboard → Workers & Pages → the Worker → Settings → Build:
 - Root directory: `web`
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
-- Non-production branch deploy command: `npx wrangler versions upload` (gives each branch a preview URL;
-  turn on "Preview URLs" under Settings → Domains & Routes if they're off)
-- Build variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`
+- Non-production branch deploy command: `npx wrangler preview` (Cloudflare Previews; needs the `previews`
+  block in `wrangler.jsonc`). `wrangler versions upload` fails on this Worker with a misleading
+  "name must match" error: the build system's Worker tag for branch builds doesn't match the production one.
+- **Build** variables (not runtime variables): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `NODE_VERSION=22`.
+  Vite bakes them into the app at build time; the Worker itself needs none.
 
 Then put the `*.workers.dev` URL into Supabase's Site URL / Redirect URLs (step 1.4), plus
 `https://*-closet-app.<subdomain>.workers.dev/**` if you want to sign in on preview URLs.
