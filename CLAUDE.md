@@ -88,14 +88,14 @@ Warmth, formality and status are required on every item; the stylist depends on 
 
 ## Milestones
 
-### M0 · Foundation  ← **start here**
-- [ ] Scaffold React + Vite + TypeScript + Tailwind + `vite-plugin-pwa` (manifest, icons, offline shell)
-- [ ] Supabase project: email + password auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
-- [ ] Generated Supabase TypeScript types; typed client wrapper
-- [ ] Deploy frontend to Cloudflare Pages with HTTPS
-- **Gate:** installed on iPhone home screen, signs in, opens offline.
+### M0 · Foundation  ✅ done 2026-11-28
+- [x] Scaffold React + Vite + TypeScript + Tailwind + `vite-plugin-pwa` (manifest, icons, offline shell)
+- [x] Supabase project: email + password auth, migrations for all tables above, RLS policies, storage buckets (`originals`, `cutouts`)
+- [x] Generated Supabase TypeScript types; typed client wrapper
+- [x] Deploy frontend to Cloudflare Pages with HTTPS
+- **Gate (passed):** installed on iPhone home screen, signs in, opens offline.
 
-### M1 · Closet MVP
+### M1 · Closet MVP  ← **current**
 - [ ] Add-item flow: camera/library → background removal → upload
 - [ ] `tag-item` edge function + provider adapter + review card
 - [ ] Batch add with background tagging queue
@@ -151,7 +151,7 @@ Warmth, formality and status are required on every item; the stylist depends on 
 ## Conventions
 
 - TypeScript strict mode everywhere; zod for all external data (AI responses, Open-Meteo, URL imports).
-- Schema changes only via `supabase/migrations`; regenerate types after each.
+- Schema changes only via `supabase/migrations`; apply with `npx supabase db push --remote --workdir ..` from `web/`, then `npm run gen:types`. (Supabase CLI v3 targets a local Docker stack unless given `--remote`.)
 - Secrets only in Supabase function env / `.env.local` (gitignored). Never commit keys.
 - Small, focused commits; one milestone task per PR/branch where practical.
 - Unit-test the pure logic (filtering, scoring, trip slot math); don't mock-test UI.
